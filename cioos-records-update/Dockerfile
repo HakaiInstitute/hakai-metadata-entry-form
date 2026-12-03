@@ -1,6 +1,9 @@
 FROM python:3.12-slim
 
-RUN apt-get update && apt-get install -y \
+# --no-install-recommends keeps git's suggested extras out of the image. git Recommends
+# ca-certificates, which the HTTPS clone below needs, but python:3.12-slim already ships
+# it, so the clone still works.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     && rm -rf /var/lib/apt/lists/*
 
