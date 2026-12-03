@@ -126,10 +126,25 @@ uv run --no-project --with pytest --with flask==3.0.3 --with werkzeug==3.0.3 \
   --with pyyaml python -m pytest ./test_app.py -q --ignore=.env -p no:cacheprovider
 ```
 
-**Cloud function tests** - `npm test` in `firebase-functions/functions` does not
-run: `node_modules` is incomplete (`Cannot find module '../app/credential-internal'`)
-and `npm ci` cannot repair it because `bottleneck` ships a `.env`. Fall back to
-`node --check` on the changed files and say so rather than claiming tests passed.
+**Sandbox-blocked filenames look exactly like a broken install.** The agent sandbox
+denies any path matching `*secret*`, `*credential*` or `.env`, and `node_modules` is
+full of them. The failures read as missing modules and are easy to misreport as repo
+breakage:
+
+| Symptom | Really |
+|---|---|
+| `Cannot find module './lib/ReactPropTypesSecret'` | `*secret*` rule; component suites are fine |
+| `Cannot find module '../app/credential-internal'` | `*credential*` rule; `firebase-admin` is fine |
+| `pytest` dies collecting `.env` | `.env` rule; use `--ignore=.env` |
+| `npm ci` EPERM on `bottleneck/.env` | `.env` rule, not a corrupt tree |
+
+Before blaming `node_modules`, `ls` the directory: if the file is listed but `ls -l` on
+it says `Operation not permitted`, it is the sandbox. Say so rather than reporting a
+broken test suite - and never "fix" code to route around it.
+
+**`firebase/functions` under jest** needs the web streams API, which jsdom lacks; without
+the `ReadableStream` polyfill in `src/setupTests.js` it fails with `ReferenceError:
+ReadableStream is not defined`. That one is real, not a sandbox artifact.
 
 ## Known failure shapes
 
