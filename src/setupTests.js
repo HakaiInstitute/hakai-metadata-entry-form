@@ -5,5 +5,16 @@
 import "regenerator-runtime/runtime";
 
 import { TextEncoder, TextDecoder } from 'util';
+// firebase/functions reaches undici, which expects the web streams API on the global.
+// jsdom does not provide it, so importing firebase/functions anywhere - src/firebase.js
+// does, for the emulator - failed the whole suite with "ReadableStream is not defined".
+// Same shape as the TextEncoder polyfill above.
+import { ReadableStream, WritableStream, TransformStream } from 'stream/web';
 
-Object.assign(global, { TextDecoder, TextEncoder });
+Object.assign(global, {
+  TextDecoder,
+  TextEncoder,
+  ReadableStream,
+  WritableStream,
+  TransformStream,
+});
