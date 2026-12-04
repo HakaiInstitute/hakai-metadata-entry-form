@@ -29,4 +29,18 @@ COPY . .
 
 RUN mkdir ./xml && git clone --depth 1 --branch main --single-branch https://github.com/HakaiInstitute/hakai-metadata-entry-form-files.git ./xml
 
+# Run as a non-root user. The app writes the generated files into ./xml and runs git
+# there, so it needs to own the tree; HOME has to be real too, because git wants
+# somewhere to resolve ~/.gitconfig.
+#
+# NOTE FOR DEPLOY: ./xml is a named volume (metadata:) that already exists and is owned
+# by root from previous runs. Docker only seeds ownership on a *fresh* volume, so the
+# existing one has to be chowned once or the generator cannot write or commit:
+#
+#   docker run --rm -v metadata:/v alpine chown -R 10001:10001 /v
+RUN useradd --system --uid 10001 --create-home --home-dir /home/app app \
+    && chown -R 10001:10001 /usr/src/app /home/app
+ENV HOME=/home/app
+USER app
+
 CMD ["gunicorn", "--access-logfile", "-", "-b", "0.0.0.0:8000", "app:app"]
