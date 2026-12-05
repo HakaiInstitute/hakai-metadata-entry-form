@@ -10,6 +10,7 @@ import { TextEncoder, TextDecoder } from 'util';
 // does, for the emulator - failed the whole suite with "ReadableStream is not defined".
 // Same shape as the TextEncoder polyfill above.
 import { ReadableStream, WritableStream, TransformStream } from 'stream/web';
+import { MessagePort, MessageChannel } from 'worker_threads';
 
 Object.assign(global, {
   TextDecoder,
@@ -17,4 +18,6 @@ Object.assign(global, {
   ReadableStream,
   WritableStream,
   TransformStream,
+  MessagePort,
+  MessageChannel,
 });
