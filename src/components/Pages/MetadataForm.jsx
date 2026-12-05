@@ -38,7 +38,7 @@ import TaxaTab from "../Tabs/TaxaTab"
 import { auth, getAuth, onAuthStateChanged } from "../../auth";
 import firebase from "../../firebase";
 import { firebaseToJSObject, trimStringsInObject } from "../../utils/misc";
-import { isCallerFault } from "../../utils/callableErrors";
+import isCallerFault from "../../utils/callableErrors";
 import {
   submitRecord,
   getRegionProjects,

@@ -1,4 +1,4 @@
-import { isCallerFault } from "../utils/callableErrors";
+import isCallerFault from "../utils/callableErrors";
 
 describe("isCallerFault", () => {
   // What the browser actually receives: the callables SDK namespaces the code, so a

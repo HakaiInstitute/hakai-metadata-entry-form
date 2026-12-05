@@ -19,5 +19,7 @@ const callerFaultCodes = new Set([
 
 // The callables SDK namespaces the code it hands back, so a function that threw
 // HttpsError("permission-denied") surfaces here as "functions/permission-denied".
-export const isCallerFault = (error) =>
+const isCallerFault = (error) =>
   callerFaultCodes.has(String(error?.code ?? "").replace(/^functions\//, ""));
+
+export default isCallerFault;
