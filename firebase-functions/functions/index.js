@@ -1,8 +1,13 @@
+// Loaded for the side effect of warning at boot when SENTRY_DSN is unset. The SDK
+// itself is pulled in lazily on the first error - see sentry.js.
+require("./sentry");
+
 const admin = require("firebase-admin");
 const { translate } = require("./translate");
 const { checkURLActive } = require("./serverUtils");
 const { createDraftDoi, updateDraftDoi, deleteDraftDoi, getDoiStatus, getDoi, getCredentialsStored, getDatacitePrefix } = require("./datacite");
 const { notifyReviewer, notifyUser } = require("./notify");
+const { lookupRegionUsers } = require("./users");
 const {
   updatesRecordCreate,
   updatesRecordUpdate,
@@ -29,3 +34,4 @@ exports.getDoi = getDoi;
 exports.checkURLActive = checkURLActive;
 exports.getCredentialsStored = getCredentialsStored;
 exports.getDatacitePrefix = getDatacitePrefix;
+exports.lookupRegionUsers = lookupRegionUsers;

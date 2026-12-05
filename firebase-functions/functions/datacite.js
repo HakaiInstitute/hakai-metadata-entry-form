@@ -2,6 +2,7 @@ const admin = require("firebase-admin");
 
 const baseUrl = "https://api.datacite.org/dois/";
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { withSentry } = require("./sentry");
 const axios = require("axios");
 const {error} = require("firebase-functions/logger");
 const {setGlobalOptions} = require('firebase-functions/v2')
@@ -12,16 +13,60 @@ require("firebase-functions/logger/compat");
 // locate all functions closest to users
 setGlobalOptions({ region: "us-central1" })
 
+// region is used as a database path segment, so it must not contain path separators
+const regionPattern = /^[A-Za-z0-9_-]+$/;
+
+// Callables are deployed with a public invoker and onCall only rejects a token that is
+// present but invalid, never one that is missing. Without an explicit check every function
+// in this file is reachable anonymously.
+function requireAuth(request) {
+  if (!request.auth || !request.auth.uid) {
+    throw new HttpsError("unauthenticated", "Authentication required.");
+  }
+}
+
+function requireRegion(request) {
+  requireAuth(request);
+  const { region } = request.data;
+  if (!region) {
+    throw new Error("Region not provided");
+  }
+  if (!regionPattern.test(region)) {
+    throw new HttpsError("invalid-argument", "Invalid region.");
+  }
+  return region;
+}
+
+// For the calls that actually exercise the region's stored DataCite credentials, also
+// require that the caller belongs to the region they named - otherwise any signed-in user
+// can drive any region's credentials. Membership is evidenced by the userinfo node the app
+// writes on login.
+async function requireRegionMember(request) {
+  const region = requireRegion(request);
+
+  const userinfo = await admin
+    .database()
+    .ref(region)
+    .child("users")
+    .child(request.auth.uid)
+    .child("userinfo")
+    .once("value");
+
+  if (!userinfo.exists()) {
+    throw new HttpsError("permission-denied", "Not a member of this region.");
+  }
+
+  return region;
+}
+
 // Use the existing firebase record (data) to create a draft doi on datacite. Datacite credentails 
 // are pulled from the admin section of the firebase db
-exports.createDraftDoi = onCall(async (request) => {
+exports.createDraftDoi = onCall(withSentry("createDraftDoi", async (request) => {
+  const region = await requireRegionMember(request);
   if (!request.data.record) {
     throw new Error("DOI Record not provided");
   }
-  if (!request.data.region) {
-    throw new Error("Region not provided");
-  }
-  const { record, region } = request.data;
+  const { record } = request.data;
 
   let authHash
 
@@ -30,9 +75,7 @@ exports.createDraftDoi = onCall(async (request) => {
   } catch (error) {
       console.error(`Error fetching Datacite Auth Hash for region ${region}:`, error);
       return null;
-  } 
-
-  console.log(authHash);
+  }
 
   try{
     const url = `${baseUrl}`;
@@ -74,21 +117,19 @@ exports.createDraftDoi = onCall(async (request) => {
     // throw a default HttpsError with the code 'unknown' and the error message
     throw new HttpsError('unknown',errMessage);
   }
-});
+}));
 
 // Use the existing firebase record (dataObj) to update and existing draft doi on datacite. Datacite credentails 
 // are pulled from the admin section of the firebase db
-exports.updateDraftDoi = onCall(async (request) => {
+exports.updateDraftDoi = onCall(withSentry("updateDraftDoi", async (request) => {
+  const region = await requireRegionMember(request);
   if (!request.data.doi) {
     throw new Error("DOI not provided");
-  }
-  if (!request.data.region) {
-    throw new Error("Region not provided");
   }
   if (!request.data.data) {
     throw new Error("Updated DOI data not provided");
   }
-  const { doi, region, data } = request.data;
+  const { doi, data } = request.data;
 
   let authHash
   try {
@@ -141,18 +182,16 @@ exports.updateDraftDoi = onCall(async (request) => {
     // throw a default HttpsError with the code 'unknown' and the error message
     throw new HttpsError('unknown',errMessage);
   }
-});
+}));
 
 // Delete an existing draft doi on datacite tha matches doi saved in the firebase record (data). Datacite credentails 
 // are pulled from the admin section of the firebase db
-exports.deleteDraftDoi = onCall(async (request) => {
+exports.deleteDraftDoi = onCall(withSentry("deleteDraftDoi", async (request) => {
+  const region = await requireRegionMember(request);
   if (!request.data.doi) {
     throw new Error("DOI not provided");
   }
-  if (!request.data.region) {
-    throw new Error("Region not provided");
-  }
-  const { doi, region } = request.data;
+  const { doi } = request.data;
   let authHash
 
   try {
@@ -197,21 +236,19 @@ exports.deleteDraftDoi = onCall(async (request) => {
     // throw a default HttpsError with the code 'unknown' and the error message
     throw new HttpsError('unknown',errMessage);
   }
-});
+}));
 
 // Get status of doi, this could be Draft, Registered, Findable, or Unknown. The status od Findable and Registered 
 // doi's can be determined by anyone while the status od draft doi's can only determined if they are part of the account
 // accessible using the saved datacite credentials in the admin section of the database. If the status can not be determined a
 // value of Unknown is returned
-exports.getDoiStatus = onCall(async (request) => {
+exports.getDoiStatus = onCall(withSentry("getDoiStatus", async (request) => {
+  const region = await requireRegionMember(request);
   if(!request.data.doi) {
     throw new Error("DOI not provided");
   }
-  if(!request.data.region) {
-    throw new Error("Region not provided");
-  }
-  const {doi, region} = request.data;
-  
+  const {doi} = request.data;
+
   let prefix;
   let authHash
 
@@ -248,7 +285,7 @@ exports.getDoiStatus = onCall(async (request) => {
     }
     // if the error is a 404, throw a HttpsError with the code 'not-found'
     if (err.response && err.response.status === 404) {
-      if (data.doi.startsWith(`${prefix}/`)) {
+      if (doi.startsWith(`${prefix}/`)) {
         return 'not found'
       }
       return 'unknown'
@@ -268,10 +305,14 @@ exports.getDoiStatus = onCall(async (request) => {
     throw new HttpsError('unknown', errMessage);
   }
 
-});
+}));
 
 
-exports.getDoi = onCall(async (request) => {
+exports.getDoi = onCall(withSentry("getDoi", async (request) => {
+  // no region/credentials involved here, but it still proxies an outbound lookup
+  if (!request.auth || !request.auth.uid) {
+    throw new HttpsError("unauthenticated", "Authentication required.");
+  }
   if(!request.data.doi) {
     throw new Error("DOI not provided");
   }
@@ -306,15 +347,14 @@ exports.getDoi = onCall(async (request) => {
     throw new HttpsError('unknown', errMessage);
   }
 
-});
+}));
 
 
 // helper function to get the datacite credentials from the database so they are not sent to the client
-exports.getCredentialsStored = onCall(async (request) => {
-  if (!request.data.region) {
-    throw new Error("Region not provided");
-  }
-  const region = request.data.region;
+// Returns only a boolean, and runs before userinfo is written on first login, so this
+// requires a signed-in caller but not region membership.
+exports.getCredentialsStored = onCall(withSentry("getCredentialsStored", async (request) => {
+  const region = requireRegion(request);
   try {
     const credentialsRef = admin.database().ref('admin').child(region).child("dataciteCredentials");
     const authHashSnapshot = await credentialsRef.child("dataciteHash").once("value");
@@ -329,18 +369,15 @@ exports.getCredentialsStored = onCall(async (request) => {
     console.error("Error checking Datacite credentials:", error);
     return false;
   }
-});
+}));
 
 // helper function to get the datacite prefix from the database. this value is not special and can be sent to the client.
-exports.getDatacitePrefix = onCall(async (request) => {
-  if (!request.data.region) {
-    throw new Error("Region not provided");
-  }
-  const region = request.data.region;
+exports.getDatacitePrefix = onCall(withSentry("getDatacitePrefix", async (request) => {
+  const region = requireRegion(request);
   try {
     const prefix = (await admin.database().ref('admin').child(region).child("dataciteCredentials").child("prefix").once("value")).val();
     return prefix;
   } catch (error) {
     throw new Error(`Error fetching Datacite Prefix for region ${region}: ${error}`);
   }
-});
+}));

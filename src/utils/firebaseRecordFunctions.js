@@ -84,14 +84,17 @@ export async function submitRecord(region, userID, key, status, record) {
   const database = getDatabase(firebase);
   const recordRef = ref(database, `${region}/users/${userID}/records/${key}`)
 
-  await set(child(recordRef,"status"), status);
-  if (status === "published")
-    await set(child(recordRef, "timeFirstPublished"), new Date().toISOString());
-
+  // Write the filename before the status. Setting the status fires notifyReviewer, which
+  // reads the record back to build the review issue - if the filename isn't stored yet,
+  // the issue is created with an empty "Record Filename".
   if (record && !record.filename) {
     const filename = getRecordFilename(record);
     await set(child(recordRef, "filename"), filename);
   }
+
+  await set(child(recordRef,"status"), status);
+  if (status === "published")
+    await set(child(recordRef, "timeFirstPublished"), new Date().toISOString());
 
 }
 
@@ -176,19 +179,10 @@ export const multipleFirebaseToJSObject = (multiple) => {
   }, {});
 };
 
-// fetches a region's users
-export async function loadRegionUsers(region) {
-  const database = getDatabase(firebase);
-  try {
-    const regionUsersRef = ref(database, `${region}/users`);
-    const regionUsers = (await get(regionUsersRef, "value")).val();
-
-    return regionUsers
-    
-  } catch (error) {
-    throw new Error(`Error fetching user emails for region ${region}: ${error}`);
-  }
-}
+// Reading the whole region/users subtree from the client is no longer permitted by the
+// database rules - it exposed every user's records. Callers that need the region's user
+// directory use the lookupRegionUsers callable instead; reviewer-only flows such as
+// transferRecord still read the subtree directly, which their role allows.
 
 /**
  * Asynchronously shares or unshares a record with a single user by updating the 'shares' node in Firebase.

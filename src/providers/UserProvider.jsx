@@ -62,8 +62,14 @@ class UserProvider extends FormClassTemplate {
           const admins = permissions?.admins || "";
           const reviewers = permissions?.reviewers || "";
 
-          const isAdmin = admins.includes(email);
-          const isReviewer = reviewers.includes(email);
+          // Match whole entries only, mirroring database.rules.json. A plain
+          // includes() also matches substrings, so smith@example.org would be
+          // treated as jsmith@example.org.
+          const isListed = (list, address) =>
+            Boolean(address) && `,${list},`.includes(`,${address},`);
+
+          const isAdmin = isListed(admins, email);
+          const isReviewer = isListed(reviewers, email);
 
           this.setState({
             admins,
@@ -109,6 +115,7 @@ class UserProvider extends FormClassTemplate {
     const checkURLActive = httpsCallable(functions, "checkURLActive");
     const getCredentialsStored = httpsCallable(functions, "getCredentialsStored");
     const getDatacitePrefix = httpsCallable(functions, "getDatacitePrefix");
+    const lookupRegionUsers = httpsCallable(functions, "lookupRegionUsers");
 
     return (
       <UserContext.Provider
@@ -125,6 +132,7 @@ class UserProvider extends FormClassTemplate {
           checkURLActive,
           getCredentialsStored,
           getDatacitePrefix,
+          lookupRegionUsers,
         }}
       >
         {children}
