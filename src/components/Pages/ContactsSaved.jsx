@@ -12,14 +12,14 @@ import {
   ListItemAvatar,
   CircularProgress,
   Tooltip,
-} from "@material-ui/core";
+} from "@mui/material";
 import {
   Add,
   Edit,
   Delete,
   PermContactCalendar,
   FileCopy,
-} from "@material-ui/icons";
+} from "@mui/icons-material";
 import { getDatabase, ref, onValue } from "firebase/database";
 import firebase from "../../firebase";
 import { auth, getAuth, onAuthStateChanged } from "../../auth";
@@ -181,25 +181,21 @@ class Contacts extends FormClassTemplate {
                         <ListItemSecondaryAction>
                           <Tooltip title={<I18n en="Edit" fr="Éditer" />}>
                             <span>
-                              <IconButton onClick={() => this.editContact(key)}>
+                              <IconButton onClick={() => this.editContact(key)} size="large">
                                 <Edit />
                               </IconButton>
                             </span>
                           </Tooltip>
                           <Tooltip title={<I18n en="Clone" fr="Clone" />}>
                             <span>
-                              <IconButton
-                                onClick={() => this.handleCloneContact(key)}
-                              >
+                              <IconButton onClick={() => this.handleCloneContact(key)} size="large">
                                 <FileCopy />
                               </IconButton>
                             </span>
                           </Tooltip>
                           <Tooltip title={<I18n en="Delete" fr="Supprimer" />}>
                             <span>
-                              <IconButton
-                                onClick={() => this.toggleModal(true, key)}
-                              >
+                              <IconButton onClick={() => this.toggleModal(true, key)} size="large">
                                 <Delete />
                               </IconButton>
                             </span>

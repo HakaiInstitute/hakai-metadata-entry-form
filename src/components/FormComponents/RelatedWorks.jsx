@@ -4,7 +4,7 @@ import {
   Delete,
   FileCopy,
   DragHandle,
-} from "@material-ui/icons";
+} from "@mui/icons-material";
 import { Container, Draggable } from "react-smooth-dnd";
 import {
   Button,
@@ -18,7 +18,7 @@ import {
   IconButton,
   Typography,
   Tooltip,
-} from "@material-ui/core";
+} from "@mui/material";
 import validator from "validator";
 import arrayMove from "array-move";
 import { useParams } from "react-router-dom";
@@ -180,7 +180,7 @@ const RelatedWorks = ({
                                   edge="end"
                                   aria-label="clone"
                                   disabled={disabled}
-                                >
+                                  size="large">
                                   <FileCopy />
                                 </IconButton>
                               </span>
@@ -199,7 +199,7 @@ const RelatedWorks = ({
                                   edge="end"
                                   aria-label="clone"
                                   disabled={disabled}
-                                >
+                                  size="large">
                                   <Delete />
                                 </IconButton>
                               </span>
@@ -215,7 +215,7 @@ const RelatedWorks = ({
                                   edge="end"
                                   aria-label="clone"
                                   disabled={disabled}
-                                >
+                                  size="large">
                                   <DragHandle />
                                 </IconButton>
                               </span>

@@ -4,8 +4,8 @@ import {
     Paper,
     TextField,
     Button,
-} from "@material-ui/core";
-import CircularProgress from "@material-ui/core/CircularProgress";
+} from "@mui/material";
+import CircularProgress from "@mui/material/CircularProgress";
 import { En, Fr, I18n } from "../I18n";
 import dataCiteToRecord from "../../utils/dataCiteToRecord";
 import { validateDOI } from "../../utils/validate";

@@ -12,7 +12,7 @@ import {
   CircularProgress,
   MenuItem,
   Menu,
-} from "@material-ui/core";
+} from "@mui/material";
 import {
   FileCopy,
   Delete,
@@ -23,7 +23,7 @@ import {
   TransferWithinAStation,
   OpenInNew,
   Edit,
-} from "@material-ui/icons";
+} from "@mui/icons-material";
 import { useParams } from "react-router-dom";
 import { getRecordFilename } from "../../utils/misc";
 import recordToEML from "../../utils/recordToEML";
@@ -131,7 +131,7 @@ const MetadataRecordListItem = ({
   return (
     <ListItem key={record.recordID}>
       <ListItemAvatar>
-        <IconButton onClick={onViewEditClick}>
+        <IconButton onClick={onViewEditClick} size="large">
           <Avatar>
             <RecordStatusIcon status={record.status} />
           </Avatar>
@@ -172,7 +172,7 @@ const MetadataRecordListItem = ({
                 onClick={onViewEditClick}
                 edge="end"
                 aria-label="view record"
-              >
+                size="large">
                 <Visibility />
               </IconButton>
             </span>
@@ -187,7 +187,7 @@ const MetadataRecordListItem = ({
                 onClick={() => onViewEditClick()}
                 edge="end"
                 aria-label="Edit record"
-              >
+                size="large">
                 <Edit />
               </IconButton>
             </span>
@@ -201,7 +201,7 @@ const MetadataRecordListItem = ({
                 onClick={() => onDeleteClick()}
                 edge="end"
                 aria-label="delete"
-              >
+                size="large">
                 <Delete />
               </IconButton>
             </span>
@@ -214,7 +214,7 @@ const MetadataRecordListItem = ({
                 onClick={() => onSubmitClick()}
                 edge="end"
                 aria-label="delete"
-              >
+                size="large">
                 <Publish />
               </IconButton>
             </span>
@@ -242,7 +242,7 @@ const MetadataRecordListItem = ({
                   edge="end"
                   aria-label="submit"
                   disabled={!isValidRecord}
-                >
+                  size="large">
                   <Publish />
                 </IconButton>
               </span>
@@ -261,7 +261,7 @@ const MetadataRecordListItem = ({
                   onClick={() => onSubmitClick()}
                   edge="end"
                   aria-label="delete"
-                >
+                  size="large">
                   <Eject />
                 </IconButton>
               </span>
@@ -274,7 +274,7 @@ const MetadataRecordListItem = ({
                 onClick={() => onUnPublishClick()}
                 edge="end"
                 aria-label="delete"
-              >
+                size="large">
                 <Eject />
               </IconButton>
             </span>
@@ -283,7 +283,7 @@ const MetadataRecordListItem = ({
         {showCloneAction && (
           <Tooltip title={<I18n en="Clone" fr="Cloner" />}>
             <span>
-              <IconButton onClick={() => onCloneClick()} edge="end" aria-label="clone">
+              <IconButton onClick={() => onCloneClick()} edge="end" aria-label="clone" size="large">
                 <FileCopy />
               </IconButton>
             </span>
@@ -298,7 +298,7 @@ const MetadataRecordListItem = ({
                 onClick={() => onUnSubmitClick()}
                 edge="end"
                 aria-label="delete"
-              >
+                size="large">
                 <Eject />
               </IconButton>
             </span>
@@ -318,7 +318,7 @@ const MetadataRecordListItem = ({
                 aria-haspopup="true"
                 onClick={handleClick}
                 disabled={!isValidRecord}
-              >
+                size="large">
                 {isLoading.downloadXML ? (
                   <CircularProgress />
                 ) : (
@@ -405,11 +405,7 @@ const MetadataRecordListItem = ({
             }
           >
             <span>
-              <IconButton
-                onClick={onTransferClick}
-                edge="end"
-                aria-label="transfer"
-              >
+              <IconButton onClick={onTransferClick} edge="end" aria-label="transfer" size="large">
                 <TransferWithinAStation />
               </IconButton>
             </span>
@@ -433,7 +429,7 @@ const MetadataRecordListItem = ({
               }}
               edge="end"
               aria-label="transfer"
-            >
+              size="large">
               <OpenInNew />
             </IconButton>
           </span>

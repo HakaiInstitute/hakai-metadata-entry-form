@@ -11,10 +11,9 @@ import {
   Typography,
   LinearProgress,
   Snackbar,
-} from "@material-ui/core";
-import Alert from "@material-ui/lab/Alert";
-import { withStyles } from "@material-ui/core/styles";
-import { Save } from "@material-ui/icons";
+} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import { Save } from "@mui/icons-material";
 import { withRouter } from "react-router-dom";
 import { getDatabase, ref, child, onValue, update, push } from "firebase/database";
 import * as Sentry from "@sentry/react";
@@ -91,15 +90,14 @@ function TabPanel({ children, value, index, ...other }) {
   );
 }
 
-const styles = (theme) => ({
-  tabRoot: {
-    minWidth: "115px",
-  },
-  fab: {
-    position: "fixed",
-    bottom: theme.spacing(2),
-    right: theme.spacing(2),
-  },
+const tabRootSx = {
+  minWidth: "115px",
+};
+
+const fabSx = (theme) => ({
+  position: "fixed",
+  bottom: theme.spacing(2),
+  right: theme.spacing(2),
 });
 
 
@@ -495,7 +493,6 @@ class MetadataForm extends FormClassTemplate {
     if (!record) {
       return <NotFound />;
     }
-    const { classes } = this.props;
 
     const disabled = !loggedInUserCanEditRecord;
 
@@ -540,7 +537,7 @@ class MetadataForm extends FormClassTemplate {
         <Fab
           color="primary"
           aria-label="add"
-          className={classes.fab}
+          sx={fabSx}
           disabled={
             saveDisabled || !(record.title.en || record.title.fr) || disabled
           }
@@ -570,44 +567,44 @@ class MetadataForm extends FormClassTemplate {
             >
               <Tab
                 fullWidth
-                classes={{ root: classes.tabRoot }}
+                sx={tabRootSx}
                 label={tabs.start[language]}
                 value="start"
               />
               <Tab
                 fullWidth
-                classes={{ root: classes.tabRoot }}
+                sx={tabRootSx}
                 label={tabs.dataID[language]}
                 value="identification"
               />
               <Tab
                 fullWidth
-                classes={{ root: classes.tabRoot }}
+                sx={tabRootSx}
                 label={tabs.taxa[language]}
                 value="taxa"
               />
               <Tab
                 fullWidth
-                classes={{ root: classes.tabRoot }}
+                sx={tabRootSx}
                 label={tabs.spatial[language]}
                 value="spatial"
               />
               <Tab
                 fullWidth
-                classes={{ root: classes.tabRoot }}
+                sx={tabRootSx}
                 label="Contact"
                 value="contact"
               />
               <Tab
                 fullWidth
-                classes={{ root: classes.tabRoot }}
+                sx={tabRootSx}
                 label={tabs.resources[language]}
                 value="distribution"
               />
                 {!(['model'].includes(record.metadataScope)) && (
                 <Tab
                   fullWidth
-                  classes={{ root: classes.tabRoot }}
+                  sx={tabRootSx}
                   label={tabs.platform[language]}
                   value="platform"
                 />
@@ -615,7 +612,7 @@ class MetadataForm extends FormClassTemplate {
               {loggedInUserCanEditRecord && (
                 <Tab
                   fullWidth
-                  classes={{ root: classes.tabRoot }}
+                  sx={tabRootSx}
                   label={<I18n en="Submit" fr="Soumettre" />}
                   value="submit"
                   disabled={
@@ -744,4 +741,4 @@ class MetadataForm extends FormClassTemplate {
   }
 }
 MetadataForm.contextType = UserContext;
-export default withStyles(styles)(withRouter(MetadataForm));
+export default withRouter(MetadataForm);

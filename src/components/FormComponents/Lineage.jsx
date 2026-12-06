@@ -4,7 +4,7 @@ import {
   Delete,
   FileCopy,
   DragHandle,
-} from "@material-ui/icons";
+} from "@mui/icons-material";
 import { Container, Draggable } from "react-smooth-dnd";
 import {
   Grid,
@@ -17,7 +17,7 @@ import {
   IconButton,
   Typography,
   Tooltip,
-} from "@material-ui/core";
+} from "@mui/material";
 import arrayMove from "array-move";
 import { En, Fr, I18n } from "../I18n";
 import { deepCopy, deepEquals } from "../../utils/misc";
@@ -207,7 +207,7 @@ const Lineage = ({
                                   edge="end"
                                   aria-label="clone"
                                   disabled={disabled}
-                                >
+                                  size="large">
                                   <FileCopy />
                                 </IconButton>
                               </span>
@@ -226,7 +226,7 @@ const Lineage = ({
                                   edge="end"
                                   aria-label="clone"
                                   disabled={disabled}
-                                >
+                                  size="large">
                                   <Delete />
                                 </IconButton>
                               </span>
@@ -242,7 +242,7 @@ const Lineage = ({
                                   edge="end"
                                   aria-label="clone"
                                   disabled={disabled}
-                                >
+                                  size="large">
                                   <DragHandle />
                                 </IconButton>
                               </span>

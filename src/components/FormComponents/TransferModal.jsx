@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { makeStyles } from "@material-ui/core/styles";
-import { Modal, TextField } from "@material-ui/core";
+import { styled } from "@mui/material/styles";
+import { Modal, TextField } from "@mui/material";
 import { validateEmail } from "../../utils/validate";
 
 import { En, Fr, I18n } from "../I18n";
@@ -20,15 +20,13 @@ function getModalStyle() {
   };
 }
 
-const useStyles = makeStyles((theme) => ({
-  paper: {
-    position: "absolute",
-    width: 400,
-    backgroundColor: theme.palette.background.paper,
-    border: "2px solid #000",
-    boxShadow: theme.shadows[5],
-    padding: theme.spacing(2, 4, 3),
-  },
+const ModalPaper = styled("div")(({ theme }) => ({
+  position: "absolute",
+  width: 400,
+  backgroundColor: theme.palette.background.paper,
+  border: "2px solid #000",
+  boxShadow: theme.shadows[5],
+  padding: theme.spacing(2, 4, 3),
 }));
 
 export default function TransferModal({
@@ -41,7 +39,6 @@ export default function TransferModal({
   // result of the transger
   const [transferResult, setTransferResult] = useState(true);
   const [isTransferring, setIsTransferring] = useState(false);
-  const classes = useStyles();
 
   // getModalStyle is not a pure function, we roll the style only on the first render
   const [modalStyle] = React.useState(getModalStyle);
@@ -56,7 +53,7 @@ export default function TransferModal({
         aria-labelledby="simple-modal-title"
         aria-describedby="simple-modal-description"
       >
-        <div style={modalStyle} className={classes.paper}>
+        <ModalPaper style={modalStyle}>
           <h2 id="simple-modal-title">
             <I18n>
               <En>Transfer Record</En>
@@ -145,7 +142,7 @@ export default function TransferModal({
               </button>
             </div>
           )}
-        </div>
+        </ModalPaper>
       </Modal>
     </div>
   );

@@ -1,9 +1,8 @@
-import {
-  KeyboardDatePicker,
-  MuiPickersUtilsProvider,
-} from "@material-ui/pickers";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 
-import DateFnsUtils from "@date-io/date-fns";
+import { TextField } from "@mui/material";
 import React from "react";
 
 import { I18n } from "../I18n";
@@ -20,28 +19,35 @@ function formatDate(date) {
   }
 }
 
+// Records store dates as ISO strings, the pickers work in Date objects
+function toDate(value) {
+  if (!value) return null;
+  return value instanceof Date ? value : new Date(value);
+}
+
 const DateInput = ({ onChange, value, name, disabled, dateStart, dateEnd }) => {
   return (
-    <MuiPickersUtilsProvider utils={DateFnsUtils}>
-      <KeyboardDatePicker
+    <LocalizationProvider dateAdapter={AdapterDateFns}>
+      <DatePicker
         disabled={disabled}
-        margin="normal"
-        id="date-picker-dialog"
         label={<I18n en="Select date" fr="Sélectionner une date" />}
-        format="yyyy-MM-dd"
-        value={value}
-        minDate={dateStart || "1100-01-01"}
-        maxDate={dateEnd}
+        inputFormat="yyyy-MM-dd"
+        value={toDate(value)}
+        minDate={toDate(dateStart) || new Date("1100-01-01")}
+        maxDate={toDate(dateEnd) || undefined}
         onChange={(dateSelected) => {
           return onChange({
             target: { name, value: formatDate(dateSelected) },
           });
         }}
-        KeyboardButtonProps={{
+        OpenPickerButtonProps={{
           "aria-label": "change date",
         }}
+        renderInput={(params) => (
+          <TextField {...params} margin="normal" id="date-picker-dialog" />
+        )}
       />
-    </MuiPickersUtilsProvider>
+    </LocalizationProvider>
   );
 };
 

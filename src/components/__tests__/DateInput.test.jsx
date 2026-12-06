@@ -1,8 +1,8 @@
 import React from "react";
 import { configure, mount } from "enzyme";
-import Adapter from "enzyme-adapter-react-16";
+import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
 
-import { KeyboardDatePicker } from "@material-ui/pickers";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 import DateInput from "../FormComponents/DateInput";
 
@@ -40,7 +40,7 @@ describe("<DateInput />", () => {
 
     // Simulate selecting a new date as a Date object
     const newDate = new Date("2021-10-08T12:00:00.000");
-    wrapper.find(KeyboardDatePicker).props().onChange(newDate);
+    wrapper.find(DatePicker).props().onChange(newDate);
 
     // The expected value should be an ISO string after being processed by your component
     const expectedValue = newDate.toISOString();

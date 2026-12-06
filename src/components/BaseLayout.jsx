@@ -1,8 +1,8 @@
 import React, { useContext } from "react";
 import { Route, Switch, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
-import { CircularProgress, Grid } from "@material-ui/core";
-import { createTheme, ThemeProvider } from "@material-ui/core/styles";
+import { CircularProgress, Grid } from "@mui/material";
+import { createTheme, ThemeProvider, StyledEngineProvider } from "@mui/material/styles";
 import Submissions from "./Pages/Submissions";
 import Published from "./Pages/Published";
 import Contacts from "./Pages/ContactsSaved";
@@ -100,34 +100,57 @@ const BaseLayout = ({ match }) => {
   const { region, language } = useParams();
 
   const theme = createTheme({
-    overrides: {
+    components: {
       MuiTooltip: {
-        tooltip: {
-          fontSize: "1em",
+        styleOverrides: {
+          tooltip: {
+            fontSize: "1em",
+          },
         },
       },
       MuiFormControlLabel: {
-        root: {
-          '&.Mui-disabled': {
-            '& .MuiCheckbox-root': {
-              color: '#ababab', 
-            },
-            '& .MuiTypography-root': {
-              color: '#ababab',
+        styleOverrides: {
+          root: {
+            '&.Mui-disabled': {
+              '& .MuiCheckbox-root': {
+                color: '#ababab',
+              },
+              '& .MuiTypography-root': {
+                color: '#ababab',
+              },
             },
           },
         },
       },
       MuiInputBase: {
-        input: {
-          '&.Mui-disabled': {
-            color: '#ababab',
+        styleOverrides: {
+          input: {
+            '&.Mui-disabled': {
+              color: '#ababab',
+            },
           },
         },
       },
       MuiAccordionDetails: {
-        root: {
-          flexDirection: 'column',
+        styleOverrides: {
+          root: {
+            flexDirection: 'column',
+          },
+        },
+      },
+      MuiTextField: {
+        defaultProps: {
+          variant: "outlined",
+        },
+      },
+      MuiSelect: {
+        defaultProps: {
+          variant: "outlined",
+        },
+      },
+      MuiButton: {
+        defaultProps: {
+          variant: "outlined",
         },
       },
     },
@@ -137,17 +160,6 @@ const BaseLayout = ({ match }) => {
       },
       secondary: {
         main: regions[region].colors.secondary,
-      },
-    },
-    props: {
-      MuiTextField: {
-        variant: "outlined",
-      },
-      MuiSelect: {
-        variant: "outlined",
-      },
-      MuiButton: {
-        variant: "outlined",
       },
     },
   });
@@ -169,11 +181,13 @@ const BaseLayout = ({ match }) => {
       </Helmet>
 
       <UserProvider>
-        <ThemeProvider theme={theme}>
-          <NavDrawer>
-            <Pages match={match} />
-          </NavDrawer>
-        </ThemeProvider>
+        <StyledEngineProvider injectFirst>
+          <ThemeProvider theme={theme}>
+            <NavDrawer>
+              <Pages match={match} />
+            </NavDrawer>
+          </ThemeProvider>
+        </StyledEngineProvider>
       </UserProvider>
     </>
   );

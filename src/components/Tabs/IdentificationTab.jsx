@@ -5,9 +5,9 @@ import {
   Grid,
   IconButton,
   Tooltip,
-} from "@material-ui/core";
+} from "@mui/material";
 import { useParams } from "react-router-dom";
-import { OpenInNew, Update } from "@material-ui/icons";
+import { OpenInNew, Update } from "@mui/icons-material";
 import { En, Fr, I18n } from "../I18n";
 import { progressCodes } from "../../isoCodeLists";
 import { eovs, eovCategories } from "../../eovs";
@@ -246,7 +246,7 @@ const IdentificationTab = ({
                           const win = window.open(e.url, "_blank");
                           win.focus();
                         }}
-                      >
+                        size="large">
                         <Tooltip
                           title={
                             <I18n
@@ -260,7 +260,7 @@ const IdentificationTab = ({
                       </IconButton>
                     )}
                     {e.emerging && (
-                      <IconButton onClick={() => {}}>
+                      <IconButton onClick={() => {}} size="large">
                         <Tooltip
                           title={
                             <I18n
@@ -595,7 +595,7 @@ const IdentificationTab = ({
                     const win = window.open(l.url, "_blank");
                     win.focus();
                   }}
-                >
+                  size="large">
                   <OpenInNew />
                 </IconButton>
               </Tooltip>
