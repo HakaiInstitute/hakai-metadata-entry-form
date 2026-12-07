@@ -1,14 +1,8 @@
 import React from "react";
-import { act } from "react-dom/test-utils";
-import { configure, mount } from "enzyme";
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import { TextField } from "@mui/material";
+import { render, screen, fireEvent } from "@testing-library/react";
 
 import BilingualTextInput from "../FormComponents/BilingualTextInput";
 
-configure({ adapter: new Adapter() });
-
-const mockEvent = { target: { value: 1, name: "en" } };
 const mockOnChange = jest.fn();
 
 jest.mock("react-router-dom", () => ({
@@ -20,12 +14,14 @@ jest.mock("react-router-dom", () => ({
 
 describe("<BilingualTextInput />", () => {
   it("Updates the text when it is typed in", () => {
-    const wrapper = mount(<BilingualTextInput onChange={mockOnChange} />);
-    // sdf
-    // The first text field is english, second is french. They use the same method to change text so only testing the first is necessary
-    act(() => {
-      wrapper.find(TextField).at(0).props().onChange(mockEvent);
+    render(<BilingualTextInput onChange={mockOnChange} />);
+
+    // The first text field is english, second is french. They use the same
+    // method to change text so only testing the first is necessary
+    fireEvent.change(screen.getAllByRole("textbox")[0], {
+      target: { value: "1" },
     });
+
     expect(mockOnChange).toHaveBeenCalled();
   });
 });

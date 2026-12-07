@@ -27,6 +27,28 @@ module.exports = {
         });
         return config;
     },
+    jest(config) {
+        // react-leaflet v4 and @react-leaflet/core ship ESM only, so they have to
+        // go through babel rather than being skipped with the rest of
+        // node_modules. Setting this through package.json's "jest" key does not
+        // work - react-app-rewired re-appends CRA's defaults afterwards, leaving
+        // the original catch-all pattern in place.
+        config.transformIgnorePatterns = [
+            "[/\\\\]node_modules[/\\\\](?!(react-leaflet|@react-leaflet|react-leaflet-draw)[/\\\\]).+\\.(js|jsx|mjs|cjs|ts|tsx)$",
+            "^.+\\.module\\.(css|sass|scss)$",
+        ];
+        // react-leaflet-draw's CJS entry bundles its own copy of
+        // @react-leaflet/core, so EditControl ends up reading a different React
+        // context than the one MapContainer provides and throws "No context
+        // provided". Webpack picks the ESM build via the "module" field; point
+        // jest at the same build so tests resolve it the way the app does.
+        config.moduleNameMapper = {
+            ...config.moduleNameMapper,
+            "^react-leaflet-draw$":
+                "<rootDir>/node_modules/react-leaflet-draw/dist/esm/index.js",
+        };
+        return config;
+    },
     devServer(configFunction) {
         // Return the replacement function for create-react-app to use to generate the Webpack
         // Development Server config. "configFunction" is the function that would normally have

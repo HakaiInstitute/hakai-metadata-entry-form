@@ -6,10 +6,9 @@ import { v4 as uuidv4 } from "uuid";
 import { TextField, Grid, Typography } from "@mui/material";
 import L from "leaflet";
 import {
-  Map,
+  MapContainer,
   TileLayer,
   FeatureGroup,
-  withLeaflet,
   Polygon as LeafletPolygon,
   Rectangle as LeafletRectangle,
 } from "react-leaflet";
@@ -50,21 +49,20 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
     // if the number of layers is bigger than 1 then delete the first
     if (Object.keys(drawnItems).length > 1) {
       Object.keys(drawnItems).forEach((layerid) => {
-        const existingLayers = Object.keys(editableFG.leafletElement._layers)
-          .length;
+        const existingLayers = Object.keys(editableFG._layers).length;
 
         if (existingLayers === 1) return;
 
         const layer = drawnItems[layerid];
 
-        editableFG.leafletElement.removeLayer(layer);
+        editableFG.removeLayer(layer);
       });
     }
   }
   // update a mapData property using an event
   function handleBBoxChange(key) {
     return (e) => {
-      const drawnItems = editableFG.leafletElement._layers;
+      const drawnItems = editableFG._layers;
       clearExtraLayers(drawnItems);
       const newData = { ...mapData, [key]: e.target.value };
       updateMap(newData);
@@ -103,7 +101,7 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
   function handleChangePoly()  {
     return (e) => {
       if (editableFG) {
-        const drawnItems = editableFG.leafletElement._layers;
+        const drawnItems = editableFG._layers;
         clearExtraLayers(drawnItems);
       }
 
@@ -148,7 +146,7 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
     const { layer, layerType } = e;
 
     // remove any existing shapes
-    const drawnItems = editableFG.leafletElement._layers;
+    const drawnItems = editableFG._layers;
     clearExtraLayers(drawnItems);
 
     switch (layerType) {
@@ -216,12 +214,10 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
 
   return (
     <div>
-      <Map
+      <MapContainer
         style={{ width: "100%", height: "55vh" }}
         center={[50, -100]}
         zoom={3}
-
-        // whenReady={loadExistingExtent}
       >
         <TileLayer
           attribution='&amp;copy <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
@@ -265,7 +261,7 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
             />
           )}
         </FeatureGroup>
-      </Map>
+      </MapContainer>
       <br />
       <QuestionText>
         <I18n>
@@ -415,4 +411,4 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
   );
 };
 
-export default withLeaflet(MapSelect);
+export default MapSelect;
