@@ -44,7 +44,12 @@ const DateInput = ({ onChange, value, name, disabled, dateStart, dateEnd }) => {
           "aria-label": "change date",
         }}
         renderInput={(params) => (
-          <TextField {...params} margin="normal" id="date-picker-dialog" />
+          <TextField
+            // eslint-disable-next-line react/jsx-props-no-spreading
+            {...params}
+            margin="normal"
+            id="date-picker-dialog"
+          />
         )}
       />
     </LocalizationProvider>

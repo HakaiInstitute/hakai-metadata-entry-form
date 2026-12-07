@@ -343,7 +343,7 @@ const RelatedWorks = ({
                       </En>
                       <Fr>
                         <p>
-                          Spécifiez la relation à partir de (A) la ressource principale ; à (B) la ressource associée. Par exemple:
+                          Spécifiez la relation à partir de (A) la ressource principale&nbsp;; à (B) la ressource associée. Par exemple:
                         </p>
                         <ul>
                           <li>Utilisez "Est une nouvelle version de" pour indiquer que la ressource principale décrite dans cet enregistrement de métadonnées (A) est une nouvelle version de (B) la ressource associée.</li>

@@ -204,7 +204,7 @@ const SharedUsersList = ({ record, updateRecord, region }) => {
                       <En>Users this record is shared with:</En>
                       <Fr>
                         Utilisateurs avec lesquels cet enregistrement est
-                        partagé :
+                        partagé&nbsp;:
                       </Fr>
                     </I18n>
                   )}
