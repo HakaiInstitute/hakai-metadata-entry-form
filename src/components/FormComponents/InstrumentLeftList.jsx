@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useState, useCallback, useMemo} from "react";
 
 import {Container, Draggable} from "react-smooth-dnd";
 
@@ -40,7 +40,7 @@ const InstrumentLeftList = ({
   }
   //  removedIndex is dragStart
   //  addedIndex is dragEnd
-  function onDrop({ removedIndex, addedIndex }) {
+  const onDrop = useCallback(({ removedIndex, addedIndex }) => {
     if (removedIndex === activeInstrument) setActiveInstrument(addedIndex);
     else if (addedIndex <= activeInstrument && removedIndex > activeInstrument)
       setActiveInstrument(activeInstrument + 1);
@@ -52,7 +52,7 @@ const InstrumentLeftList = ({
     );
 
     updateInstruments(reorderedInstruments);
-  }
+  }, [activeInstrument, setActiveInstrument, currentInstruments, updateInstruments]);
 
   function removeItem(itemIndex) {
     updateInstruments(instruments.filter((e, index) => index !== itemIndex));
@@ -65,9 +65,12 @@ const InstrumentLeftList = ({
     updateInstruments(instruments.concat(duplicatedInstrument));
   }
 
-  const instrumentList = Object.values(userInstruments || {});
+  const instrumentList = useMemo(
+    () => Object.values(userInstruments || {}),
+    [userInstruments]
+  );
 
-  function handleAddFromSavedInstruments(e) {
+  const handleAddFromSavedInstruments = useCallback((e) => {
     const index = e.target.value;
     const { role, ...instrument } = instrumentList[index];
 
@@ -75,12 +78,12 @@ const InstrumentLeftList = ({
       instruments.concat(deepCopy({ ...getBlankInstrument(), ...instrument }))
     );
     setActiveInstrument(instruments.length);
-  }
+  }, [instrumentList, instruments, updateInstruments, setActiveInstrument]);
 
-  function handleAddNewInstrument() {
+  const handleAddNewInstrument = useCallback(() => {
     updateInstruments(instruments.concat(getBlankInstrument()));
     setActiveInstrument(instruments.length);
-  }
+  }, [instruments, updateInstruments, setActiveInstrument]);
 
   return (
     <Paper style={paperClass}>

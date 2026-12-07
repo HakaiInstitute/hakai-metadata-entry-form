@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useState, useCallback, useMemo} from "react";
 
 import {Container, Draggable} from "react-smooth-dnd";
 
@@ -40,7 +40,7 @@ const PlatformLeftList = ({
   }
   //  removedIndex is dragStart
   //  addedIndex is dragEnd
-  function onDrop({ removedIndex, addedIndex }) {
+  const onDrop = useCallback(({ removedIndex, addedIndex }) => {
     if (removedIndex === activePlatform) setActivePlatform(addedIndex);
     else if (addedIndex <= activePlatform && removedIndex > activePlatform)
       setActivePlatform(activePlatform + 1);
@@ -52,7 +52,7 @@ const PlatformLeftList = ({
     );
 
     updatePlatforms(reorderedPlatforms);
-  }
+  }, [activePlatform, setActivePlatform, currentPlatforms, updatePlatforms]);
 
   function removeItem(itemIndex) {
     updatePlatforms(platforms.filter((e, index) => index !== itemIndex));
@@ -65,9 +65,12 @@ const PlatformLeftList = ({
     updatePlatforms(platforms.concat(duplicatedPlatform));
   }
 
-  const platformList = Object.values(userPlatforms || {});
+  const platformList = useMemo(
+    () => Object.values(userPlatforms || {}),
+    [userPlatforms]
+  );
 
-  function handleAddFromSavedPlatforms(e) {
+  const handleAddFromSavedPlatforms = useCallback((e) => {
     const index = e.target.value;
     const { role, ...platform } = platformList[index];
 
@@ -75,12 +78,12 @@ const PlatformLeftList = ({
       platforms.concat(deepCopy({ ...getBlankPlatform(), ...platform }))
     );
     setActivePlatform(platforms.length);
-  }
+  }, [platformList, platforms, updatePlatforms, setActivePlatform]);
 
-  function handleAddNewPlatform() {
+  const handleAddNewPlatform = useCallback(() => {
     updatePlatforms(platforms.concat(getBlankPlatform()));
     setActivePlatform(platforms.length);
-  }
+  }, [platforms, updatePlatforms, setActivePlatform]);
 
   return (
     <Paper style={paperClass}>
