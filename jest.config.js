@@ -19,5 +19,9 @@ module.exports = {
   },
   moduleNameMapper: {
     "^axios$": "axios/dist/node/axios.cjs",
+    // jest 27 (pinned by react-scripts 5) ignores package "exports" maps, so
+    // citation-js' wikidata plugin can't resolve this subpath on its own
+    "^@larsgw/wikibase-sdk/commonjs/wikidata.org$":
+      "<rootDir>/node_modules/@larsgw/wikibase-sdk/dist/wikidata-sdk.cjs",
   },
 };

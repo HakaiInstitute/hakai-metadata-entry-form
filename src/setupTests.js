@@ -10,14 +10,18 @@ import { TextEncoder, TextDecoder } from 'util';
 // does, for the emulator - failed the whole suite with "ReadableStream is not defined".
 // Same shape as the TextEncoder polyfill above.
 import { ReadableStream, WritableStream, TransformStream } from 'stream/web';
-import { MessagePort, MessageChannel } from 'worker_threads';
 
+// MessagePort/MessageChannel are deliberately NOT polyfilled from worker_threads.
+// React's scheduler picks up a global MessageChannel and drives rendering through
+// it; the worker_threads one runs its callbacks on the node event loop, outside
+// jsdom's lifecycle, so work scheduled late fires after the test environment is
+// torn down and crashes the worker in getActiveElement with "Cannot read
+// properties of null (reading 'body')". Without a global MessageChannel the
+// scheduler falls back to setTimeout, which jsdom owns and clears on teardown.
 Object.assign(global, {
   TextDecoder,
   TextEncoder,
   ReadableStream,
   WritableStream,
   TransformStream,
-  MessagePort,
-  MessageChannel,
 });

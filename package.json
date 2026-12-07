@@ -5,7 +5,8 @@
   "private": true,
   "jest": {
     "moduleNameMapper": {
-      "^axios$": "axios/dist/node/axios.cjs"
+      "^axios$": "axios/dist/node/axios.cjs",
+      "^@larsgw/wikibase-sdk/commonjs/wikidata.org$": "<rootDir>/node_modules/@larsgw/wikibase-sdk/dist/wikidata-sdk.cjs"
     }
   },
   "dependencies": {
