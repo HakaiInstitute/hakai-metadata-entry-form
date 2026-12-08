@@ -1,8 +1,8 @@
 import React from "react";
 import { act } from "react-dom/test-utils";
 import { configure, mount } from "enzyme";
-import Adapter from "enzyme-adapter-react-16";
-import { TextField } from "@material-ui/core";
+import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
+import { TextField } from "@mui/material";
 
 import BilingualTextInput from "../FormComponents/BilingualTextInput";
 

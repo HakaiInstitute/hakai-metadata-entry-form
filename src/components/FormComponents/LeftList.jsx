@@ -9,9 +9,9 @@ import {
     Paper,
     Tooltip,
     Typography,
-} from "@material-ui/core";
+} from "@mui/material";
 import {Container, Draggable} from "react-smooth-dnd";
-import {Delete, DragHandle, FileCopy, Save} from "@material-ui/icons";
+import {Delete, DragHandle, FileCopy, Save} from "@mui/icons-material";
 import arrayMove from "array-move";
 import {deepCopy, deepEquals} from "../../utils/misc";
 import {En, Fr, I18n} from "../I18n";
@@ -92,7 +92,7 @@ const LeftList = ({
   }
 
   return (
-      <Paper style={{padding: "10px", marginRight:"10px"}}>
+    <Paper style={{padding: "10px", marginRight:"10px"}}>
       <Grid container direction="column" justifyContent="flex-start">
         <Grid item xs style={{ margin: "10px" }}>
           <Typography>
@@ -151,7 +151,7 @@ const LeftList = ({
                               edge="end"
                               aria-label="clone"
                               disabled={disabled}
-                            >
+                              size="large">
                               <FileCopy />
                             </IconButton>
                           </span>
@@ -170,7 +170,7 @@ const LeftList = ({
                               edge="end"
                               aria-label="clone"
                               disabled={disabled}
-                            >
+                              size="large">
                               <Delete />
                             </IconButton>
                           </span>
@@ -203,7 +203,7 @@ const LeftList = ({
                               }
                               edge="end"
                               aria-label="clone"
-                            >
+                              size="large">
                               <Save />
                             </IconButton>
                           </span>
@@ -219,7 +219,7 @@ const LeftList = ({
                               edge="end"
                               aria-label="clone"
                               disabled={disabled}
-                            >
+                              size="large">
                               <DragHandle />
                             </IconButton>
                           </span>
@@ -261,8 +261,8 @@ const LeftList = ({
           />
         </Grid>
       </Grid>
-      </Paper>
-  )
+    </Paper>
+  );
 
 }
 

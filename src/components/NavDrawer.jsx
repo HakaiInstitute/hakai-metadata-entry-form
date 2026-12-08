@@ -2,8 +2,7 @@ import React, { useContext } from "react";
 
 import { useParams, useLocation, useHistory } from "react-router-dom";
 
-import clsx from "clsx";
-import { makeStyles, useTheme } from "@material-ui/core/styles";
+import { styled, useTheme } from "@mui/material/styles";
 import {
   ExitToApp,
   Contacts,
@@ -18,7 +17,7 @@ import {
   StraightenSharp,
   DirectionsBoatSharp,
   FolderShared,
-} from "@material-ui/icons";
+} from "@mui/icons-material";
 
 import {
   Drawer,
@@ -36,7 +35,7 @@ import {
   Select,
   Tooltip,
   MenuItem,
-} from "@material-ui/core";
+} from "@mui/material";
 import * as Sentry from "@sentry/react";
 import regions from "../regions";
 import { auth, signInWithGoogle } from "../auth";
@@ -56,84 +55,90 @@ const expectedSignInErrors = new Set([
   "auth/user-cancelled",
 ]);
 
-const useStyles = makeStyles((theme) => ({
-  root: {
-    display: "flex",
-    flexGrow: 1,
+const openedMixin = (theme) => ({
+  width: drawerWidth,
+  transition: theme.transitions.create("width", {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.enteringScreen,
+  }),
+});
+
+// theme.spacing() returns a px string in v5, so the +1px has to go through calc
+const closedMixin = (theme) => ({
+  transition: theme.transitions.create("width", {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  overflowX: "hidden",
+  width: `calc(${theme.spacing(7)} + 1px)`,
+  [theme.breakpoints.up("sm")]: {
+    width: `calc(${theme.spacing(9)} + 1px)`,
   },
-  appBar: {
-    zIndex: theme.zIndex.drawer + 1,
-    transition: theme.transitions.create(["width", "margin"], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.leavingScreen,
-    }),
-  },
-  appBarShift: {
+});
+
+const Root = styled("div")({
+  display: "flex",
+  flexGrow: 1,
+});
+
+const NavAppBar = styled(AppBar, {
+  shouldForwardProp: (prop) => prop !== "open",
+})(({ theme, open }) => ({
+  zIndex: theme.zIndex.drawer + 1,
+  transition: theme.transitions.create(["width", "margin"], {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  ...(open && {
     marginLeft: drawerWidth,
     width: `calc(100% - ${drawerWidth}px)`,
     transition: theme.transitions.create(["width", "margin"], {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.enteringScreen,
     }),
-  },
-  menuButton: {
-    marginRight: 36,
-  },
-  languageSelector: {
-    "&:before": {
-      borderColor: "white",
-    },
-    "&:hover:not(.Mui-disabled):before": {
-      borderColor: "white",
-    },
-    color: "white",
+  }),
+}));
+
+const LanguageSelect = styled(Select)(({ theme }) => ({
+  "&:before": {
     borderColor: "white",
-    marginRight: theme.spacing(2),
   },
-  hide: {
-    display: "none",
+  "&:hover:not(.Mui-disabled):before": {
+    borderColor: "white",
   },
-  drawer: {
-    width: drawerWidth,
-    flexShrink: 0,
-    whiteSpace: "nowrap",
-  },
-  drawerOpen: {
-    width: drawerWidth,
-    transition: theme.transitions.create("width", {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-  },
-  drawerClose: {
-    transition: theme.transitions.create("width", {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.leavingScreen,
-    }),
-    overflowX: "hidden",
-    width: theme.spacing(7) + 1,
-    [theme.breakpoints.up("sm")]: {
-      width: theme.spacing(9) + 1,
-    },
-  },
-  toolbar: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    padding: theme.spacing(0, 1),
-    // necessary for content to be below app bar
-    ...theme.mixins.toolbar,
-  },
-  content: {
-    flexGrow: 1,
-    padding: theme.spacing(3),
-  },
+  color: "white",
+  borderColor: "white",
+  marginRight: theme.spacing(2),
+}));
+
+const NavDrawerStyled = styled(Drawer, {
+  shouldForwardProp: (prop) => prop !== "open",
+})(({ theme, open }) => ({
+  width: drawerWidth,
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+  ...(open
+    ? { ...openedMixin(theme), "& .MuiDrawer-paper": openedMixin(theme) }
+    : { ...closedMixin(theme), "& .MuiDrawer-paper": closedMixin(theme) }),
+}));
+
+const DrawerToolbar = styled("div")(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "flex-end",
+  padding: theme.spacing(0, 1),
+  // necessary for content to be below app bar
+  ...theme.mixins.toolbar,
+}));
+
+const Content = styled("main")(({ theme }) => ({
+  flexGrow: 1,
+  padding: theme.spacing(3),
 }));
 
 export default function MiniDrawer({ children }) {
   const history = useHistory();
 
-  const classes = useStyles();
   const theme = useTheme();
 
   const {
@@ -197,14 +202,9 @@ export default function MiniDrawer({ children }) {
     process.env.NODE_ENV === "development";
 
   return (
-    <div className={classes.root}>
+    <Root>
       <CssBaseline />
-      <AppBar
-        position="fixed"
-        className={clsx(classes.appBar, {
-          [classes.appBarShift]: open,
-        })}
-      >
+      <NavAppBar position="fixed" open={open}>
         <Toolbar
           style={{
             backgroundColor: topBarBackgroundColor,
@@ -216,10 +216,8 @@ export default function MiniDrawer({ children }) {
               aria-label="open drawer"
               onClick={() => handleDrawerOpen()}
               edge="start"
-              className={clsx(classes.menuButton, {
-                [classes.hide]: open,
-              })}
-            >
+              sx={{ marginRight: "36px", ...(open && { display: "none" }) }}
+              size="large">
               <Menu />
             </IconButton>
           )}
@@ -239,9 +237,8 @@ export default function MiniDrawer({ children }) {
             </I18n>
           </Typography>
           <div style={{ marginLeft: "auto" }}>
-            <Select
+            <LanguageSelect
               color="primary"
-              className={classes.languageSelector}
               value={language}
               onChange={(e) =>
                 history.push(`/${e.target.value}/${pathWithoutLang}`)
@@ -249,24 +246,12 @@ export default function MiniDrawer({ children }) {
             >
               <MenuItem value="en">EN</MenuItem>
               <MenuItem value="fr">FR</MenuItem>
-            </Select>
+            </LanguageSelect>
           </div>
         </Toolbar>
-      </AppBar>
+      </NavAppBar>
       {region && (
-        <Drawer
-          variant="permanent"
-          className={clsx(classes.drawer, {
-            [classes.drawerOpen]: open,
-            [classes.drawerClose]: !open,
-          })}
-          classes={{
-            paper: clsx({
-              [classes.drawerOpen]: open,
-              [classes.drawerClose]: !open,
-            }),
-          }}
-        >
+        <NavDrawerStyled variant="permanent" open={open}>
           <div style={{display: "flex"}}>
           <img
               src={`${process.env.PUBLIC_URL}/cioos-${region}-${language}.png`}
@@ -274,11 +259,11 @@ export default function MiniDrawer({ children }) {
               height={45}
               style={{ verticalAlign: "bottom", marginRight: "auto", marginLeft: "auto", marginTop: "auto", marginBottom: "auto" }}
           />
-          <div className={classes.toolbar}>
-            <IconButton onClick={() => handleDrawerClose()}>
+          <DrawerToolbar>
+            <IconButton onClick={() => handleDrawerClose()} size="large">
               {theme.direction === "rtl" ? <ChevronRight /> : <ChevronLeft />}
             </IconButton>
-          </div>
+          </DrawerToolbar>
           </div>
 
           {user && (
@@ -481,12 +466,12 @@ export default function MiniDrawer({ children }) {
           </List>
           <Divider />
           {usingDevDatabase && <h5>Connected to development database</h5>}
-        </Drawer>
+        </NavDrawerStyled>
       )}
-      <main className={classes.content}>
-        <div className={classes.toolbar} />
+      <Content>
+        <DrawerToolbar />
         {children}
-      </main>
-    </div>
+      </Content>
+    </Root>
   );
 }

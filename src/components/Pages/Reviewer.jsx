@@ -8,12 +8,12 @@ import {
   Checkbox,
   TextField,
   Paper,
-} from "@material-ui/core";
+} from "@mui/material";
 
-import Accordion from "@material-ui/core/Accordion";
-import AccordionSummary from "@material-ui/core/AccordionSummary";
-import AccordionDetails from "@material-ui/core/AccordionDetails";
-import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import Accordion from "@mui/material/Accordion";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { getDatabase, ref, onValue } from "firebase/database";
 import { QuestionText } from "../FormComponents/QuestionStyles";
 

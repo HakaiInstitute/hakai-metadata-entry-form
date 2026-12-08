@@ -1,7 +1,7 @@
 import React from "react";
 import { withRouter } from "react-router-dom";
-import { Grid, Button } from "@material-ui/core";
-import { Save } from "@material-ui/icons";
+import { Grid, Button } from "@mui/material";
+import { Save } from "@mui/icons-material";
 import {child, getDatabase, onValue, ref, update} from "firebase/database";
 import firebase from "../../firebase";
 import { auth } from "../../auth";

@@ -1,6 +1,6 @@
 import React from "react";
 import { configure, mount } from "enzyme";
-import Adapter from "enzyme-adapter-react-16";
+import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
 import { BrowserRouter } from "react-router-dom";
 
 import MetadataForm from "../Pages/MetadataForm";

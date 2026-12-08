@@ -1,45 +1,38 @@
 import React from "react";
-import { makeStyles } from "@material-ui/core/styles";
-import Card from "@material-ui/core/Card";
-import CardActionArea from "@material-ui/core/CardActionArea";
+import Card from "@mui/material/Card";
+import CardActionArea from "@mui/material/CardActionArea";
 
-import CardContent from "@material-ui/core/CardContent";
-import CardMedia from "@material-ui/core/CardMedia";
+import CardContent from "@mui/material/CardContent";
+import CardMedia from "@mui/material/CardMedia";
 
-import Typography from "@material-ui/core/Typography";
+import Typography from "@mui/material/Typography";
 import { useParams, useHistory } from "react-router-dom";
 import regions from "../../regions";
 
-const useStyles = makeStyles({
-  root: {
-    maxWidth: 345,
+const mediaSx = {
+  height: 400,
+  "&:hover": {
+    filter:
+      "brightness( 100% ) contrast( 100% ) saturate( 200% ) blur( 0px ) hue-rotate( 197deg )",
   },
-  media: {
-    height: 400,
-    "&:hover": {
-      filter:
-        "brightness( 100% ) contrast( 100% ) saturate( 200% ) blur( 0px ) hue-rotate( 197deg )",
-    },
-  },
-});
+};
 
 export default function MediaCard({ region, regionSummary }) {
   const history = useHistory();
   const { language } = useParams();
-  const classes = useStyles();
 
   const regionInfo = regions[region];
   const imgPath = `/cioos-${region}-${language}.png`;
 
   return (
     <Card
-      className={classes.root}
+      sx={{ maxWidth: 345 }}
       onClick={() => history.push(`/${language}/${region}`)}
       style={{ minHeight: "500px", minWidth: "400px" }}
     >
       <CardActionArea>
         <CardMedia
-          className={classes.media}
+          sx={mediaSx}
           image={`${process.env.PUBLIC_URL}/map-${region}.jpg`}
           title={regionInfo.title[language]}
         />
