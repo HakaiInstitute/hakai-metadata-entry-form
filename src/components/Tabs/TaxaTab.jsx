@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
 import arrayMove from "array-move";
-import { Container, Draggable } from "react-smooth-dnd";
 import { Paper,
     List,
     ListItem,
@@ -26,6 +25,7 @@ import { ArrowDownward, Delete} from "@mui/icons-material";
 import Autocomplete from "@mui/material/Autocomplete";
 import axios from "axios";
 import { useDebouncedCallback } from "use-debounce";
+import SortableList from "../FormComponents/SortableList";
 import { deepEquals } from "../../utils/misc";
 import { En, Fr, I18n } from "../I18n";
 import { paperClass, QuestionText, SupplementalText } from "../FormComponents/QuestionStyles";
@@ -235,56 +235,53 @@ const TaxaTab = ({
 
                         <Box border={1} borderRadius="4px" borderColor="#ababab" margin="10px" >
                             <List>
-                                <Container
-                                    lockAxis="y"
+                                <SortableList
                                     onDrop={(d) => onDrop(d)}
                                 >
                                     {taxa.map((taxaItem, i) => {
                                         return (
-                                            <Draggable key={i}>
-                                                <ListItem
-                                                    key={i}
-                                                    button
-                                                    onClick={() => setActiveTaxa(i)}
-                                                >
-                                                    <ListItemText
-                                                        primary={
-                                                            <Typography
-                                                                style={{
-                                                                    fontWeight: activeTaxa === i ? "bold" : "",
-                                                                    width: "80%",
-                                                                }}
-                                                            >
-                                                                {taxaItem && `${taxaItem.scientificName} (${taxaItem.canonicalName})`}
-                                                            </Typography>
-                                                        }
-                                                    />
-                                                    <ListItemSecondaryAction>
-                                                        <Tooltip
-                                                            title={
-                                                                <I18n
-                                                                    en="Remove from this record"
-                                                                    fr="Supprimer de cet enregistrement"
-                                                                />
-                                                            }
-                                                        >
-                                                            <span>
-                                                                <IconButton
-                                                                    onClick={() => removeItem(i)}
-                                                                    edge="end"
-                                                                    aria-label="clone"
-                                                                    disabled={disabled}
-                                                                    size="large">
-                                                                    <Delete />
-                                                                </IconButton>
-                                                            </span>
-                                                        </Tooltip>
-                                                    </ListItemSecondaryAction>
-                                                </ListItem>
-                                            </Draggable>
+                                              <ListItem
+                                                  key={i}
+                                                  button
+                                                  onClick={() => setActiveTaxa(i)}
+                                              >
+                                                  <ListItemText
+                                                      primary={
+                                                          <Typography
+                                                              style={{
+                                                                  fontWeight: activeTaxa === i ? "bold" : "",
+                                                                  width: "80%",
+                                                              }}
+                                                          >
+                                                              {taxaItem && `${taxaItem.scientificName} (${taxaItem.canonicalName})`}
+                                                          </Typography>
+                                                      }
+                                                  />
+                                                  <ListItemSecondaryAction>
+                                                      <Tooltip
+                                                          title={
+                                                              <I18n
+                                                                  en="Remove from this record"
+                                                                  fr="Supprimer de cet enregistrement"
+                                                              />
+                                                          }
+                                                      >
+                                                          <span>
+                                                              <IconButton
+                                                                  onClick={() => removeItem(i)}
+                                                                  edge="end"
+                                                                  aria-label="clone"
+                                                                  disabled={disabled}
+                                                                  size="large">
+                                                                  <Delete />
+                                                              </IconButton>
+                                                          </span>
+                                                      </Tooltip>
+                                                  </ListItemSecondaryAction>
+                                              </ListItem>
                                         );
                                     })}
-                                </Container>
+                                </SortableList>
                             </List>
                         </Box>
                     </Grid>
