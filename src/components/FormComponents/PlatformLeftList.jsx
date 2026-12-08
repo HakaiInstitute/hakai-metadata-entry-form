@@ -1,6 +1,5 @@
 import React, {useState, useCallback, useMemo} from "react";
 
-import {Container, Draggable} from "react-smooth-dnd";
 
 import arrayMove from "array-move";
 import {Delete, DragHandle, FileCopy, Save} from "@mui/icons-material";
@@ -16,6 +15,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import SortableList from "./SortableList";
 import {deepCopy, deepEquals} from "../../utils/misc";
 import {paperClass} from "./QuestionStyles";
 import SelectInput from "./SelectInput";
@@ -105,119 +105,116 @@ const PlatformLeftList = ({
         </Grid>
         <Grid item xs>
           <List>
-            <Container
+            <SortableList
               dragHandleSelector=".drag-handle"
-              lockAxis="y"
               onDrop={onDrop}
             >
               {platforms.map((platformItem, i) => {
                 return (
-                  <Draggable key={i}>
-                    <ListItem
-                      key={i}
-                      button
-                      onClick={() => setActivePlatform(i)}
-                    >
-                      <ListItemText
-                        primary={
-                          <Typography
-                            style={{
-                              fontWeight: activePlatform === i ? "bold" : "",
-                              width: "80%",
-                            }}
-                          >
-                            <PlatformTitle platform={platformItem} />
-                          </Typography>
+                  <ListItem
+                    key={i}
+                    button
+                    onClick={() => setActivePlatform(i)}
+                  >
+                    <ListItemText
+                      primary={
+                        <Typography
+                          style={{
+                            fontWeight: activePlatform === i ? "bold" : "",
+                            width: "80%",
+                          }}
+                        >
+                          <PlatformTitle platform={platformItem} />
+                        </Typography>
+                      }
+                    />
+                    <ListItemSecondaryAction>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Duplicate platform"
+                            fr="Duplicate platform"
+                          />
                         }
-                      />
-                      <ListItemSecondaryAction>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Duplicate platform"
-                              fr="Duplicate platform"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => duplicatePlatform(i)}
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                              size="large">
-                              <FileCopy />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Remove from this record"
-                              fr="Supprimer de cet enregistrement"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => removeItem(i)}
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                              size="large">
-                              <Delete />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Add to saved platforms"
-                              fr="Ajouter aux platforms enregistrés"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => {
-                                const platform = deepCopy(platforms[i]);
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => duplicatePlatform(i)}
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <FileCopy />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Remove from this record"
+                            fr="Supprimer de cet enregistrement"
+                          />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => removeItem(i)}
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <Delete />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Add to saved platforms"
+                            fr="Ajouter aux platforms enregistrés"
+                          />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => {
+                              const platform = deepCopy(platforms[i]);
 
-                                platform.id = saveUpdatePlatform(platform);
+                              platform.id = saveUpdatePlatform(platform);
 
-                                setItems(platforms);
-                              }}
-                              disabled={
-                                platforms[i].id?.length === 0
-                              }
-                              edge="end"
-                              aria-label="clone"
-                              size="large">
-                              <Save />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n en="Drag to reorder" fr="Duplicate platform" />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              className="drag-handle"
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                              size="large">
-                              <DragHandle />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </ListItemSecondaryAction>
-                    </ListItem>
-                  </Draggable>
+                              setItems(platforms);
+                            }}
+                            disabled={
+                              platforms[i].id?.length === 0
+                            }
+                            edge="end"
+                            aria-label="clone"
+                            size="large">
+                            <Save />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n en="Drag to reorder" fr="Duplicate platform" />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            className="drag-handle"
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <DragHandle />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </ListItemSecondaryAction>
+                  </ListItem>
                 );
               })}
-            </Container>
+            </SortableList>
           </List>
         </Grid>
         <Grid item xs style={{ margin: "10px" }}>

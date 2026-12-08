@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from "react";
 
-import { Container, Draggable } from "react-smooth-dnd";
 
 import arrayMove from "array-move";
 import { Delete, DragHandle, FileCopy, Save } from "@mui/icons-material";
@@ -16,6 +15,7 @@ import {
   Paper,
   Button,
 } from "@mui/material";
+import SortableList from "./SortableList";
 import { deepCopy, deepEquals } from "../../utils/misc";
 import { paperClass } from "./QuestionStyles";
 import SelectInput from "./SelectInput";
@@ -104,127 +104,124 @@ const ContactLeftList = ({
         </Grid>
         <Grid item xs>
           <List>
-            <Container
+            <SortableList
               dragHandleSelector=".drag-handle"
-              lockAxis="y"
               onDrop={onDrop}
             >
               {contacts.map((contactItem, i) => {
                 return (
-                  <Draggable key={i}>
-                    <ListItem
-                      key={i}
-                      button
-                      onClick={() => setActiveContact(i)}
-                    >
-                      <ListItemText
-                        primary={
-                          <Typography
-                            style={{
-                              fontWeight: activeContact === i ? "bold" : "",
-                              width: "80%",
-                            }}
-                          >
-                            <ContactTitle contact={contactItem} />
-                          </Typography>
+                  <ListItem
+                    key={i}
+                    button
+                    onClick={() => setActiveContact(i)}
+                  >
+                    <ListItemText
+                      primary={
+                        <Typography
+                          style={{
+                            fontWeight: activeContact === i ? "bold" : "",
+                            width: "80%",
+                          }}
+                        >
+                          <ContactTitle contact={contactItem} />
+                        </Typography>
+                      }
+                    />
+                    <ListItemSecondaryAction>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Duplicate contact"
+                            fr="Duplicate contact"
+                          />
                         }
-                      />
-                      <ListItemSecondaryAction>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Duplicate contact"
-                              fr="Duplicate contact"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => duplicateContact(i)}
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                              size="large">
-                              <FileCopy />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Remove from this record"
-                              fr="Supprimer de cet enregistrement"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => removeItem(i)}
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                              size="large">
-                              <Delete />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Add to saved contacts"
-                              fr="Ajouter aux contacts enregistrés"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => {
-                                const contact = deepCopy(contacts[i]);
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => duplicateContact(i)}
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <FileCopy />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Remove from this record"
+                            fr="Supprimer de cet enregistrement"
+                          />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => removeItem(i)}
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <Delete />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Add to saved contacts"
+                            fr="Ajouter aux contacts enregistrés"
+                          />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => {
+                              const contact = deepCopy(contacts[i]);
 
-                                // at this point the contact object could have
-                                // a role field, which shouldn't be saved
-                                delete contact.role;
+                              // at this point the contact object could have
+                              // a role field, which shouldn't be saved
+                              delete contact.role;
 
-                                contact.contactID = saveToContacts(contact);
+                              contact.contactID = saveToContacts(contact);
 
-                                setItems(contacts);
-                              }}
-                              disabled={
-                                !(
-                                  contacts[i].orgName?.length ||
-                                  contacts[i].givenNames?.length ||
-                                  contacts[i].lastName?.length
-                                )
-                              }
-                              edge="end"
-                              aria-label="clone"
-                              size="large">
-                              <Save />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n en="Drag to reorder" fr="Faites glisser pour réorganiser" />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              className="drag-handle"
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                              size="large">
-                              <DragHandle />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </ListItemSecondaryAction>
-                    </ListItem>
-                  </Draggable>
+                              setItems(contacts);
+                            }}
+                            disabled={
+                              !(
+                                contacts[i].orgName?.length ||
+                                contacts[i].givenNames?.length ||
+                                contacts[i].lastName?.length
+                              )
+                            }
+                            edge="end"
+                            aria-label="clone"
+                            size="large">
+                            <Save />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n en="Drag to reorder" fr="Faites glisser pour réorganiser" />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            className="drag-handle"
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <DragHandle />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </ListItemSecondaryAction>
+                  </ListItem>
                 );
               })}
-            </Container>
+            </SortableList>
           </List>
         </Grid>
         <Grid item xs style={{ margin: "10px" }}>
