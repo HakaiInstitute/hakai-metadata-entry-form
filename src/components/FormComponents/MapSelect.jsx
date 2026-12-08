@@ -1,6 +1,6 @@
 /* eslint-disable no-case-declarations */
 /* eslint-disable no-underscore-dangle */
-import React, {  useState } from "react";
+import React, { useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 
 import { TextField, Grid, Typography } from "@mui/material";
@@ -37,32 +37,46 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
     updateMap(emptySpatial);
   });
 
-  const [editableFG, setEditableFG] = useState(null);
+  // A ref, not state: react-leaflet-draw registers its draw:created listener
+  // once in a useEffect with an empty dependency list, so the onCreated it
+  // holds is the one from the first render forever. Reading state through that
+  // closure always saw the initial null, which threw inside leaflet-draw's
+  // _fireCreatedEvent and stopped it reaching this.disable() - leaving the draw
+  // tool armed and the previous shape uncleared. A ref is stable, so the stale
+  // closure still sees the current feature group.
+  const editableFG = useRef(null);
   const [, setLayerError] = useState(null);
 
   const coordTest = /-?\d+\.?\d+/;
   const polyTest = /-?\d+\.?\d+,\s*-?\d+\.?\d+\s*?/g;
 
   function clearExtraLayers(drawnItems) {
+    // Nothing to clear before the feature group is mounted. This has to return
+    // rather than throw: leaflet-draw calls the created handler from
+    // _onMouseUp as `this._fireCreatedEvent(), this.disable()`, so anything
+    // thrown here skips disable() and leaves the draw tool armed.
+    if (!editableFG.current || !drawnItems) return;
+
     // From https://stackoverflow.com/questions/61073568/delete-layer-before-creating-a-new-one-with-react-leaflet-draw-in-leaflet
     // Only allow one box on the map at a time
     // if the number of layers is bigger than 1 then delete the first
     if (Object.keys(drawnItems).length > 1) {
       Object.keys(drawnItems).forEach((layerid) => {
-        const existingLayers = Object.keys(editableFG._layers).length;
+        const existingLayers = Object.keys(editableFG.current._layers)
+          .length;
 
         if (existingLayers === 1) return;
 
         const layer = drawnItems[layerid];
 
-        editableFG.removeLayer(layer);
+        editableFG.current.removeLayer(layer);
       });
     }
   }
   // update a mapData property using an event
   function handleBBoxChange(key) {
     return (e) => {
-      const drawnItems = editableFG._layers;
+      const drawnItems = editableFG.current?._layers;
       clearExtraLayers(drawnItems);
       const newData = { ...mapData, [key]: e.target.value };
       updateMap(newData);
@@ -100,8 +114,8 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
   // update the polygon property using an event
   function handleChangePoly()  {
     return (e) => {
-      if (editableFG) {
-        const drawnItems = editableFG._layers;
+      if (editableFG.current) {
+        const drawnItems = editableFG.current._layers;
         clearExtraLayers(drawnItems);
       }
 
@@ -146,7 +160,7 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
     const { layer, layerType } = e;
 
     // remove any existing shapes
-    const drawnItems = editableFG._layers;
+    const drawnItems = editableFG.current?._layers;
     clearExtraLayers(drawnItems);
 
     switch (layerType) {
@@ -192,7 +206,7 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
 
   const onFeatureGroupReady = (reactFGref) => {
     // store the featureGroup ref for future access to content
-    setEditableFG(reactFGref);
+    editableFG.current = reactFGref;
   };
   L.EditToolbar.Delete.include({
     enable() {
