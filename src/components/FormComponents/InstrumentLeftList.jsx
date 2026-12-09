@@ -107,6 +107,7 @@ const InstrumentLeftList = ({
           <List>
             <SortableList
               dragHandleSelector=".drag-handle"
+              disabled={disabled}
               onDrop={onDrop}
             >
               {instruments.map((instrumentItem, i) => {

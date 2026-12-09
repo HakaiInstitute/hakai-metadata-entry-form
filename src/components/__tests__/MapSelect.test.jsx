@@ -1,5 +1,5 @@
 import React from "react";
-import { render } from "@testing-library/react";
+import { render, fireEvent, act } from "@testing-library/react";
 import L from "leaflet";
 
 import MapSelect from "../FormComponents/MapSelect";
@@ -34,6 +34,25 @@ function drawRectangle(bounds) {
 }
 
 const bbox = { north: 50, south: 49, east: -123, west: -124, polygon: "" };
+
+// How MetadataForm drives it: the record lives in the parent and comes back
+// down as a prop, so anything typed before a shape is drawn is only in the
+// latest render.
+const ControlledMapSelect = ({ onUpdate }) => {
+  const [mapData, setMapData] = React.useState({});
+
+  return (
+    <MapSelect
+      updateMap={(newData) => {
+        setMapData(newData);
+        onUpdate(newData);
+      }}
+      mapData={mapData}
+      disabled={false}
+      record={{}}
+    />
+  );
+};
 
 describe("<MapSelect />", () => {
   it("Renders the leaflet map with the drawing controls", () => {
@@ -127,6 +146,33 @@ describe("<MapSelect />", () => {
         south: 10,
         east: -20,
         west: -30,
+      })
+    );
+  });
+
+  // Same stale closure, second symptom: onCreated spreads the record over the
+  // new bounds, so reading mapData directly would put back the copy it closed
+  // over on the first render and wipe out the description.
+  it("Keeps a description typed before the shape was drawn", () => {
+    const onUpdate = jest.fn();
+    const { container } = render(<ControlledMapSelect onUpdate={onUpdate} />);
+
+    fireEvent.change(container.querySelector('input[name="en"]'), {
+      target: { value: "Hecate Strait" },
+    });
+
+    // unlike the other draws here this one feeds state back into the component
+    act(() => {
+      drawRectangle([
+        [48, -128],
+        [50, -124],
+      ]);
+    });
+
+    expect(onUpdate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        description: expect.objectContaining({ en: "Hecate Strait" }),
+        north: 50,
       })
     );
   });

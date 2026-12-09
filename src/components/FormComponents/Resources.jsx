@@ -138,6 +138,7 @@ const Resources = ({
               <List>
                 <SortableList
                   dragHandleSelector=".drag-handle"
+                  disabled={disabled}
                   onDrop={onDrop}
                 >
                 {resources.map((resourceItem, idx) => {

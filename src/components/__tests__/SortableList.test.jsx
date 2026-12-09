@@ -9,10 +9,11 @@ const rows = ["first", "second", "third"];
 
 function renderList(props = {}) {
   return render(
-    <SortableList onDrop={jest.fn()} {...props}>
+    <SortableList onDrop={jest.fn()} dragHandleSelector=".drag-handle" {...props}>
       {rows.map((row) => (
         <div key={row}>
           <span>{row}</span>
+          <button type="button">delete {row}</button>
           <button type="button" className="drag-handle">
             reorder {row}
           </button>
@@ -21,6 +22,24 @@ function renderList(props = {}) {
     </SortableList>
   );
 }
+
+const firstRow = (container) =>
+  container.querySelector('[aria-roledescription="sortable"]');
+
+// jsdom's StyleSheetList and CSSRuleList index fine but spread to undefined
+const listOf = (collection) =>
+  Array.from({ length: collection.length }, (unused, i) => collection[i]);
+
+// jsdom resolves no touch-action at all through getComputedStyle, so find the
+// rule emotion inserted for this element and read it from there instead.
+const touchAction = (element) =>
+  listOf(document.styleSheets)
+    .flatMap((sheet) => listOf(sheet.cssRules))
+    // at-rules have no selector
+    .filter((rule) => rule.selectorText && element.matches(rule.selectorText))
+    .map((rule) => rule.style.getPropertyValue("touch-action"))
+    .filter(Boolean)
+    .pop() || "";
 
 // dnd-kit reports drag progress through an aria-live region. Its static
 // screen-reader instructions sit elsewhere in the DOM and mention "draggable
@@ -39,12 +58,54 @@ describe("<SortableList />", () => {
 
   it("Starts a drag from the keyboard", () => {
     const { container } = renderList();
-    const row = container.querySelector('[aria-roledescription="sortable"]');
+    const row = firstRow(container);
 
     row.focus();
     fireEvent.keyDown(row, { code: "Space", key: " " });
 
     expect(announcement()).toMatch(/draggable item/i);
+  });
+
+  // Keydowns from the buttons inside a row bubble up to the sortable wrapper,
+  // so without the row naming itself as the activator node, Space or Enter on
+  // clone, delete or save would start a drag instead of pressing the button.
+  it("Ignores a keypress that came from a control inside the row", () => {
+    renderList();
+
+    const button = screen.getByText(/delete first/);
+    button.focus();
+    fireEvent.keyDown(button, { code: "Space", key: " " });
+
+    expect(announcement()).toBe("");
+  });
+
+  it("Is neither sortable nor focusable when disabled", () => {
+    const onDrop = jest.fn();
+    const { container } = renderList({ disabled: true, onDrop });
+    const row = firstRow(container);
+
+    expect(row.getAttribute("tabindex")).toBe("-1");
+
+    row.focus();
+    fireEvent.keyDown(row, { code: "Space", key: " " });
+
+    expect(announcement()).toBe("");
+    expect(onDrop).not.toHaveBeenCalled();
+  });
+
+  // The pointer sensor never sees a touch drag through to the end unless the
+  // drag surface opts out of panning.
+  it("Takes panning away from the drag handle, not the whole row", () => {
+    const { container } = renderList();
+
+    expect(touchAction(container.querySelector(".drag-handle"))).toBe("none");
+    expect(touchAction(firstRow(container))).not.toBe("none");
+  });
+
+  it("Takes panning away from the row when there is no handle", () => {
+    const { container } = renderList({ dragHandleSelector: undefined });
+
+    expect(touchAction(firstRow(container))).toBe("none");
   });
 });
 

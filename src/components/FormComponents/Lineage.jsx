@@ -165,6 +165,7 @@ const Lineage = ({
               <List>
                 <SortableList
                   dragHandleSelector=".drag-handle"
+                  disabled={disabled}
                   onDrop={onDrop}
                 >
                   {history.map((lineageItem, i) => {

@@ -106,6 +106,7 @@ const ContactLeftList = ({
           <List>
             <SortableList
               dragHandleSelector=".drag-handle"
+              disabled={disabled}
               onDrop={onDrop}
             >
               {contacts.map((contactItem, i) => {

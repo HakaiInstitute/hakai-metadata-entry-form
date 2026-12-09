@@ -1,6 +1,6 @@
 /* eslint-disable no-case-declarations */
 /* eslint-disable no-underscore-dangle */
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 
 import { TextField, Grid, Typography } from "@mui/material";
@@ -45,6 +45,14 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
   // tool armed and the previous shape uncleared. A ref is stable, so the stale
   // closure still sees the current feature group.
   const editableFG = useRef(null);
+  // That same stale closure is also the reason onCreated cannot read mapData
+  // or updateMap directly: it would spread the record as it stood on the first
+  // render over whatever has been typed since, quietly reverting the
+  // geographic description. This ref is the current one.
+  const latest = useRef({ mapData, updateMap });
+  useEffect(() => {
+    latest.current = { mapData, updateMap };
+  });
   const [, setLayerError] = useState(null);
 
   const coordTest = /-?\d+\.?\d+/;
@@ -158,6 +166,8 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
 
   const onCreated = (e) => {
     const { layer, layerType } = e;
+    const { mapData: currentMapData, updateMap: currentUpdateMap } =
+      latest.current;
 
     // remove any existing shapes
     const drawnItems = editableFG.current?._layers;
@@ -181,8 +191,15 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
         east = limitDecimals(east);
         west = limitDecimals(west);
 
-        const newValue = { ...mapData, polygon, north, south, east, west };
-        updateMap(newValue);
+        const newValue = {
+          ...currentMapData,
+          polygon,
+          north,
+          south,
+          east,
+          west,
+        };
+        currentUpdateMap(newValue);
       }
         break;
 
@@ -198,8 +215,8 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
         east = limitDecimals(east);
         west = limitDecimals(west);
 
-        const newValue = { ...mapData, north, south, east, west };
-        updateMap(newValue);
+        const newValue = { ...currentMapData, north, south, east, west };
+        currentUpdateMap(newValue);
       }
     }
   };

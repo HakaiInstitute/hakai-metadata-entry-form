@@ -236,6 +236,7 @@ const TaxaTab = ({
                         <Box border={1} borderRadius="4px" borderColor="#ababab" margin="10px" >
                             <List>
                                 <SortableList
+                                    disabled={disabled}
                                     onDrop={(d) => onDrop(d)}
                                 >
                                     {taxa.map((taxaItem, i) => {

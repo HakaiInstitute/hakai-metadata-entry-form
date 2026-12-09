@@ -107,6 +107,7 @@ const PlatformLeftList = ({
           <List>
             <SortableList
               dragHandleSelector=".drag-handle"
+              disabled={disabled}
               onDrop={onDrop}
             >
               {platforms.map((platformItem, i) => {

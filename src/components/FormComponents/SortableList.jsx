@@ -1,4 +1,5 @@
 import React, { useCallback } from "react";
+import { styled } from "@mui/material/styles";
 import {
   DndContext,
   KeyboardSensor,
@@ -48,15 +49,45 @@ export class HandlePointerSensor extends PointerSensor {
   ];
 }
 
-const SortableItem = ({ id, children }) => {
+// A touch browser pans with a gesture rather than handing it to the page
+// unless touch-action says otherwise, which cancels the pointer stream the
+// sensor above is waiting on. Only the drag surface gives up panning: the
+// handle where there is one, and the whole row where there is not.
+const Row = styled("div", {
+  shouldForwardProp: (prop) => prop !== "handleSelector",
+})(({ handleSelector }) =>
+  handleSelector
+    ? { [handleSelector]: { touchAction: "none" } }
+    : { touchAction: "none" }
+);
+
+const SortableItem = ({ id, disabled, handleSelector, children }) => {
   const {
     attributes,
     listeners,
     setNodeRef,
+    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
-  } = useSortable({ id });
+  } = useSortable({
+    id,
+    disabled,
+    // a read-only list should not be a tab stop either
+    attributes: { tabIndex: disabled ? -1 : 0 },
+  });
+
+  // Naming the row itself as the activator is what makes dnd-kit's
+  // KeyboardSensor ignore keydowns that bubble up from the clone, delete and
+  // save buttons inside it - without one, Enter or Space on any of those would
+  // start a drag instead of pressing the button.
+  const setRefs = useCallback(
+    (node) => {
+      setNodeRef(node);
+      setActivatorNodeRef(node);
+    },
+    [setNodeRef, setActivatorNodeRef]
+  );
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -66,8 +97,9 @@ const SortableItem = ({ id, children }) => {
   };
 
   return (
-    <div
-      ref={setNodeRef}
+    <Row
+      ref={setRefs}
+      handleSelector={handleSelector}
       style={style}
       // eslint-disable-next-line react/jsx-props-no-spreading
       {...attributes}
@@ -75,11 +107,11 @@ const SortableItem = ({ id, children }) => {
       {...listeners}
     >
       {children}
-    </div>
+    </Row>
   );
 };
 
-const SortableList = ({ onDrop, dragHandleSelector, children }) => {
+const SortableList = ({ onDrop, dragHandleSelector, disabled, children }) => {
   const items = React.Children.toArray(children);
   const ids = items.map((item, i) => String(i));
 
@@ -96,13 +128,13 @@ const SortableList = ({ onDrop, dragHandleSelector, children }) => {
 
   const handleDragEnd = useCallback(
     ({ active, over }) => {
-      if (!over || active.id === over.id) return;
+      if (disabled || !over || active.id === over.id) return;
       onDrop({
         removedIndex: Number(active.id),
         addedIndex: Number(over.id),
       });
     },
-    [onDrop]
+    [disabled, onDrop]
   );
 
   return (
@@ -114,7 +146,12 @@ const SortableList = ({ onDrop, dragHandleSelector, children }) => {
     >
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         {items.map((child, i) => (
-          <SortableItem key={ids[i]} id={ids[i]}>
+          <SortableItem
+            key={ids[i]}
+            id={ids[i]}
+            disabled={Boolean(disabled)}
+            handleSelector={dragHandleSelector}
+          >
             {child}
           </SortableItem>
         ))}

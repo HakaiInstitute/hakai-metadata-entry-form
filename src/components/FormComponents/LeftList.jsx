@@ -113,6 +113,7 @@ const LeftList = ({
           <List>
             <SortableList
               dragHandleSelector=".drag-handle"
+              disabled={disabled}
               onDrop={onDrop}
             >
               {items.map((itemEntry, i) => {
