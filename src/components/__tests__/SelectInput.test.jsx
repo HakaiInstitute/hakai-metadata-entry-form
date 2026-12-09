@@ -1,19 +1,15 @@
 import React from "react";
-import { configure, mount } from "enzyme";
-import Adapter from "enzyme-adapter-react-16";
+import { render } from "@testing-library/react";
 
 import SelectInput from "../FormComponents/SelectInput";
-
-configure({ adapter: new Adapter() });
 
 const selectInputs = ["theOneRing", "Narya", "Nenya", "Vilya"];
 describe("<SelectInput />", () => {
   it("Renders", () => {
-    mount(
+    render(
       <SelectInput
         options={selectInputs}
         optionLabels={selectInputs}
-        // sdf
         value={selectInputs[0]}
       />
     );

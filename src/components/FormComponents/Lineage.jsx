@@ -4,8 +4,7 @@ import {
   Delete,
   FileCopy,
   DragHandle,
-} from "@material-ui/icons";
-import { Container, Draggable } from "react-smooth-dnd";
+} from "@mui/icons-material";
 import {
   Grid,
   Button,
@@ -17,8 +16,9 @@ import {
   IconButton,
   Typography,
   Tooltip,
-} from "@material-ui/core";
+} from "@mui/material";
 import arrayMove from "array-move";
+import SortableList from "./SortableList";
 import { En, Fr, I18n } from "../I18n";
 import { deepCopy, deepEquals } from "../../utils/misc";
 import { metadataScopeCodes } from "../../isoCodeLists";
@@ -163,96 +163,94 @@ const Lineage = ({
             {history && history.length > 0 && (
             <Grid item xs>
               <List>
-                <Container
+                <SortableList
                   dragHandleSelector=".drag-handle"
-                  lockAxis="y"
+                  disabled={disabled}
                   onDrop={onDrop}
                 >
                   {history.map((lineageItem, i) => {
                     return (
-                      <Draggable key={i}>
-                        <ListItem
-                          key={i}
-                          button
-                          onClick={() => setActiveLineage(i)}
-                        >
-                          <ListItemText
-                            primary={
-                              <Typography
-                                style={{
-                                  fontWeight: activeLineage === i ? "bold" : "",
-                                  marginRight: "72px",
-                                }}
-                              >
-                                {i + 1}. {
-                                  (lineageItem.statement[language] ?? '').length <= 50 ?
-                                    (lineageItem.statement[language] ?? '') : `${lineageItem.statement[language].substring(0, 50)}...`
+                      <ListItem
+                        key={i}
+                        button
+                        onClick={() => setActiveLineage(i)}
+                      >
+                        <ListItemText
+                          primary={
+                            <Typography
+                              style={{
+                                fontWeight: activeLineage === i ? "bold" : "",
+                                marginRight: "72px",
+                              }}
+                            >
+                              {i + 1}. {
+                                (lineageItem.statement[language] ?? '').length <= 50 ?
+                                  (lineageItem.statement[language] ?? '') : `${lineageItem.statement[language].substring(0, 50)}...`
 
-                                }
-                              </Typography>
+                              }
+                            </Typography>
+                          }
+                        />
+                        <ListItemSecondaryAction>
+                          <Tooltip
+                            title={
+                              <I18n
+                                en="Duplicate contact"
+                                fr="Duplicate contact"
+                              />
                             }
-                          />
-                          <ListItemSecondaryAction>
-                            <Tooltip
-                              title={
-                                <I18n
-                                  en="Duplicate contact"
-                                  fr="Duplicate contact"
-                                />
-                              }
-                            >
-                              <span>
-                                <IconButton
-                                  onClick={() => duplicateLineage(i)}
-                                  edge="end"
-                                  aria-label="clone"
-                                  disabled={disabled}
-                                >
-                                  <FileCopy />
-                                </IconButton>
-                              </span>
-                            </Tooltip>
-                            <Tooltip
-                              title={
-                                <I18n
-                                  en="Remove from this record"
-                                  fr="Supprimer de cet enregistrement"
-                                />
-                              }
-                            >
-                              <span>
-                                <IconButton
-                                  onClick={() => removeLineage(i)}
-                                  edge="end"
-                                  aria-label="clone"
-                                  disabled={disabled}
-                                >
-                                  <Delete />
-                                </IconButton>
-                              </span>
-                            </Tooltip>
-                            <Tooltip
-                              title={
-                                <I18n en="Drag to reorder" fr="Faites glisser pour réorganiser" />
-                              }
-                            >
-                              <span>
-                                <IconButton
-                                  className="drag-handle"
-                                  edge="end"
-                                  aria-label="clone"
-                                  disabled={disabled}
-                                >
-                                  <DragHandle />
-                                </IconButton>
-                              </span>
-                            </Tooltip>
-                          </ListItemSecondaryAction>
-                        </ListItem>
-                      </Draggable>
+                          >
+                            <span>
+                              <IconButton
+                                onClick={() => duplicateLineage(i)}
+                                edge="end"
+                                aria-label="clone"
+                                disabled={disabled}
+                                size="large">
+                                <FileCopy />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                          <Tooltip
+                            title={
+                              <I18n
+                                en="Remove from this record"
+                                fr="Supprimer de cet enregistrement"
+                              />
+                            }
+                          >
+                            <span>
+                              <IconButton
+                                onClick={() => removeLineage(i)}
+                                edge="end"
+                                aria-label="clone"
+                                disabled={disabled}
+                                size="large">
+                                <Delete />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                          <Tooltip
+                            title={
+                              <I18n en="Drag to reorder" fr="Faites glisser pour réorganiser" />
+                            }
+                          >
+                            <span>
+                              <IconButton
+                                className="drag-handle"
+                                edge="end"
+                                aria-label="clone"
+                                disabled={disabled}
+                                size="large">
+                                <DragHandle />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                        </ListItemSecondaryAction>
+                      </ListItem>
                     );
                   })}
-                </Container>
+                </SortableList>
               </List>
             </Grid>
             )}

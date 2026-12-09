@@ -1,11 +1,9 @@
 import React from "react";
-import { configure, mount } from "enzyme";
-import Adapter from "enzyme-adapter-react-16";
+import { render } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 
 import MetadataForm from "../Pages/MetadataForm";
 
-configure({ adapter: new Adapter() });
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"), // use actual for all non-hook parts
   useParams: () => ({ language: "en", region: "pacific" }),
@@ -13,7 +11,7 @@ jest.mock("react-router-dom", () => ({
 
 describe("<MetadataForm />", () => {
   it("Renders", () => {
-    mount(
+    render(
       <BrowserRouter>
         <MetadataForm />
       </BrowserRouter>

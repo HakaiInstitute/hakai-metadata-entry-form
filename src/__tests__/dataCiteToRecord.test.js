@@ -201,7 +201,6 @@ describe('DataCite to Firbase Record', () => {
 
     it('should convert dataCite json to record', async () => {
         const record = await dataCiteToRecord(res.data.attributes);
-        console.log(JSON.stringify(record, 0, 2));
         expect(record).toBeDefined();
 
     });

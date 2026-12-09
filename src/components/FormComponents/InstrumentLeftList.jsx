@@ -1,9 +1,8 @@
-import React, {useState} from "react";
+import React, {useState, useCallback, useMemo} from "react";
 
-import {Container, Draggable} from "react-smooth-dnd";
 
 import arrayMove from "array-move";
-import {Delete, DragHandle, FileCopy, Save} from "@material-ui/icons";
+import {Delete, DragHandle, FileCopy, Save} from "@mui/icons-material";
 import {
   Button,
   Grid,
@@ -15,7 +14,8 @@ import {
   Paper,
   Tooltip,
   Typography,
-} from "@material-ui/core";
+} from "@mui/material";
+import SortableList from "./SortableList";
 import {deepCopy, deepEquals} from "../../utils/misc";
 import {paperClass} from "./QuestionStyles";
 import SelectInput from "./SelectInput";
@@ -40,7 +40,7 @@ const InstrumentLeftList = ({
   }
   //  removedIndex is dragStart
   //  addedIndex is dragEnd
-  function onDrop({ removedIndex, addedIndex }) {
+  const onDrop = useCallback(({ removedIndex, addedIndex }) => {
     if (removedIndex === activeInstrument) setActiveInstrument(addedIndex);
     else if (addedIndex <= activeInstrument && removedIndex > activeInstrument)
       setActiveInstrument(activeInstrument + 1);
@@ -52,7 +52,7 @@ const InstrumentLeftList = ({
     );
 
     updateInstruments(reorderedInstruments);
-  }
+  }, [activeInstrument, setActiveInstrument, currentInstruments, updateInstruments]);
 
   function removeItem(itemIndex) {
     updateInstruments(instruments.filter((e, index) => index !== itemIndex));
@@ -65,9 +65,12 @@ const InstrumentLeftList = ({
     updateInstruments(instruments.concat(duplicatedInstrument));
   }
 
-  const instrumentList = Object.values(userInstruments || {});
+  const instrumentList = useMemo(
+    () => Object.values(userInstruments || {}),
+    [userInstruments]
+  );
 
-  function handleAddFromSavedInstruments(e) {
+  const handleAddFromSavedInstruments = useCallback((e) => {
     const index = e.target.value;
     const { role, ...instrument } = instrumentList[index];
 
@@ -75,12 +78,12 @@ const InstrumentLeftList = ({
       instruments.concat(deepCopy({ ...getBlankInstrument(), ...instrument }))
     );
     setActiveInstrument(instruments.length);
-  }
+  }, [instrumentList, instruments, updateInstruments, setActiveInstrument]);
 
-  function handleAddNewInstrument() {
+  const handleAddNewInstrument = useCallback(() => {
     updateInstruments(instruments.concat(getBlankInstrument()));
     setActiveInstrument(instruments.length);
-  }
+  }, [instruments, updateInstruments, setActiveInstrument]);
 
   return (
     <Paper style={paperClass}>
@@ -102,119 +105,117 @@ const InstrumentLeftList = ({
         </Grid>
         <Grid item xs>
           <List>
-            <Container
+            <SortableList
               dragHandleSelector=".drag-handle"
-              lockAxis="y"
+              disabled={disabled}
               onDrop={onDrop}
             >
               {instruments.map((instrumentItem, i) => {
                 return (
-                  <Draggable key={i}>
-                    <ListItem
-                      key={i}
-                      button
-                      onClick={() => setActiveInstrument(i)}
-                    >
-                      <ListItemText
-                        primary={
-                          <Typography
-                            style={{
-                              fontWeight: activeInstrument === i ? "bold" : "",
-                              width: "80%",
-                            }}
-                          >
-                            <InstrumentTitle instrument={instrumentItem} />
-                          </Typography>
+                  <ListItem
+                    key={i}
+                    button
+                    onClick={() => setActiveInstrument(i)}
+                  >
+                    <ListItemText
+                      primary={
+                        <Typography
+                          style={{
+                            fontWeight: activeInstrument === i ? "bold" : "",
+                            width: "80%",
+                          }}
+                        >
+                          <InstrumentTitle instrument={instrumentItem} />
+                        </Typography>
+                      }
+                    />
+                    <ListItemSecondaryAction>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Duplicate instrument"
+                            fr="Duplicate instrument"
+                          />
                         }
-                      />
-                      <ListItemSecondaryAction>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Duplicate instrument"
-                              fr="Duplicate instrument"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => duplicateInstrument(i)}
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                            >
-                              <FileCopy />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Remove from this record"
-                              fr="Supprimer de cet enregistrement"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => removeItem(i)}
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                            >
-                              <Delete />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Add to saved instruments"
-                              fr="Ajouter aux instruments enregistrés"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => {
-                                const instrument = deepCopy(instruments[i]);
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => duplicateInstrument(i)}
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <FileCopy />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Remove from this record"
+                            fr="Supprimer de cet enregistrement"
+                          />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => removeItem(i)}
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <Delete />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Add to saved instruments"
+                            fr="Ajouter aux instruments enregistrés"
+                          />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => {
+                              const instrument = deepCopy(instruments[i]);
 
-                                instrument.instrumentID = saveUpdateInstrument(instrument);
+                              instrument.instrumentID = saveUpdateInstrument(instrument);
 
-                                setItems(instruments);
-                              }}
-                              disabled={
-                                instruments[i].id?.length === 0
-                              }
-                              edge="end"
-                              aria-label="clone"
-                            >
-                              <Save />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n en="Drag to reorder" fr="Duplicate instrument" />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              className="drag-handle"
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                            >
-                              <DragHandle />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </ListItemSecondaryAction>
-                    </ListItem>
-                  </Draggable>
+                              setItems(instruments);
+                            }}
+                            disabled={
+                              instruments[i].id?.length === 0
+                            }
+                            edge="end"
+                            aria-label="clone"
+                            size="large">
+                            <Save />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n en="Drag to reorder" fr="Duplicate instrument" />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            className="drag-handle"
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <DragHandle />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </ListItemSecondaryAction>
+                  </ListItem>
                 );
               })}
-            </Container>
+            </SortableList>
           </List>
         </Grid>
         <Grid item xs style={{ margin: "10px" }}>

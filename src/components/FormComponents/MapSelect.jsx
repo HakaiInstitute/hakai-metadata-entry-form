@@ -1,15 +1,14 @@
 /* eslint-disable no-case-declarations */
 /* eslint-disable no-underscore-dangle */
-import React, {  useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 
-import { TextField, Grid, Typography } from "@material-ui/core";
+import { TextField, Grid, Typography } from "@mui/material";
 import L from "leaflet";
 import {
-  Map,
+  MapContainer,
   TileLayer,
   FeatureGroup,
-  withLeaflet,
   Polygon as LeafletPolygon,
   Rectangle as LeafletRectangle,
 } from "react-leaflet";
@@ -38,33 +37,54 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
     updateMap(emptySpatial);
   });
 
-  const [editableFG, setEditableFG] = useState(null);
+  // A ref, not state: react-leaflet-draw registers its draw:created listener
+  // once in a useEffect with an empty dependency list, so the onCreated it
+  // holds is the one from the first render forever. Reading state through that
+  // closure always saw the initial null, which threw inside leaflet-draw's
+  // _fireCreatedEvent and stopped it reaching this.disable() - leaving the draw
+  // tool armed and the previous shape uncleared. A ref is stable, so the stale
+  // closure still sees the current feature group.
+  const editableFG = useRef(null);
+  // That same stale closure is also the reason onCreated cannot read mapData
+  // or updateMap directly: it would spread the record as it stood on the first
+  // render over whatever has been typed since, quietly reverting the
+  // geographic description. This ref is the current one.
+  const latest = useRef({ mapData, updateMap });
+  useEffect(() => {
+    latest.current = { mapData, updateMap };
+  });
   const [, setLayerError] = useState(null);
 
   const coordTest = /-?\d+\.?\d+/;
   const polyTest = /-?\d+\.?\d+,\s*-?\d+\.?\d+\s*?/g;
 
   function clearExtraLayers(drawnItems) {
+    // Nothing to clear before the feature group is mounted. This has to return
+    // rather than throw: leaflet-draw calls the created handler from
+    // _onMouseUp as `this._fireCreatedEvent(), this.disable()`, so anything
+    // thrown here skips disable() and leaves the draw tool armed.
+    if (!editableFG.current || !drawnItems) return;
+
     // From https://stackoverflow.com/questions/61073568/delete-layer-before-creating-a-new-one-with-react-leaflet-draw-in-leaflet
     // Only allow one box on the map at a time
     // if the number of layers is bigger than 1 then delete the first
     if (Object.keys(drawnItems).length > 1) {
       Object.keys(drawnItems).forEach((layerid) => {
-        const existingLayers = Object.keys(editableFG.leafletElement._layers)
+        const existingLayers = Object.keys(editableFG.current._layers)
           .length;
 
         if (existingLayers === 1) return;
 
         const layer = drawnItems[layerid];
 
-        editableFG.leafletElement.removeLayer(layer);
+        editableFG.current.removeLayer(layer);
       });
     }
   }
   // update a mapData property using an event
   function handleBBoxChange(key) {
     return (e) => {
-      const drawnItems = editableFG.leafletElement._layers;
+      const drawnItems = editableFG.current?._layers;
       clearExtraLayers(drawnItems);
       const newData = { ...mapData, [key]: e.target.value };
       updateMap(newData);
@@ -102,8 +122,8 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
   // update the polygon property using an event
   function handleChangePoly()  {
     return (e) => {
-      if (editableFG) {
-        const drawnItems = editableFG.leafletElement._layers;
+      if (editableFG.current) {
+        const drawnItems = editableFG.current._layers;
         clearExtraLayers(drawnItems);
       }
 
@@ -146,9 +166,11 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
 
   const onCreated = (e) => {
     const { layer, layerType } = e;
+    const { mapData: currentMapData, updateMap: currentUpdateMap } =
+      latest.current;
 
     // remove any existing shapes
-    const drawnItems = editableFG.leafletElement._layers;
+    const drawnItems = editableFG.current?._layers;
     clearExtraLayers(drawnItems);
 
     switch (layerType) {
@@ -169,8 +191,15 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
         east = limitDecimals(east);
         west = limitDecimals(west);
 
-        const newValue = { ...mapData, polygon, north, south, east, west };
-        updateMap(newValue);
+        const newValue = {
+          ...currentMapData,
+          polygon,
+          north,
+          south,
+          east,
+          west,
+        };
+        currentUpdateMap(newValue);
       }
         break;
 
@@ -186,15 +215,15 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
         east = limitDecimals(east);
         west = limitDecimals(west);
 
-        const newValue = { ...mapData, north, south, east, west };
-        updateMap(newValue);
+        const newValue = { ...currentMapData, north, south, east, west };
+        currentUpdateMap(newValue);
       }
     }
   };
 
   const onFeatureGroupReady = (reactFGref) => {
     // store the featureGroup ref for future access to content
-    setEditableFG(reactFGref);
+    editableFG.current = reactFGref;
   };
   L.EditToolbar.Delete.include({
     enable() {
@@ -216,12 +245,10 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
 
   return (
     <div>
-      <Map
+      <MapContainer
         style={{ width: "100%", height: "55vh" }}
         center={[50, -100]}
         zoom={3}
-
-        // whenReady={loadExistingExtent}
       >
         <TileLayer
           attribution='&amp;copy <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
@@ -265,7 +292,7 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
             />
           )}
         </FeatureGroup>
-      </Map>
+      </MapContainer>
       <br />
       <QuestionText>
         <I18n>
@@ -415,4 +442,4 @@ const MapSelect = ({ updateMap, mapData = {}, disabled, record }) => {
   );
 };
 
-export default withLeaflet(MapSelect);
+export default MapSelect;

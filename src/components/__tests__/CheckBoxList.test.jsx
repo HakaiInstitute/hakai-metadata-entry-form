@@ -1,19 +1,13 @@
 import React from "react";
-import { act } from "react-dom/test-utils";
-import { configure, mount } from "enzyme";
-import Adapter from "enzyme-adapter-react-16";
-
-import { Checkbox } from "@material-ui/core";
+import { render, screen, fireEvent } from "@testing-library/react";
 
 import CheckBoxList from "../FormComponents/CheckBoxList";
-
-configure({ adapter: new Adapter() });
 
 const mockOnChange = jest.fn();
 const checkboxInputs = ["theOneRing", "Narya", "Nenya", "Vilya"];
 describe("<CheckBoxList />", () => {
   it("Changes the checkbox when clicked", () => {
-    const wrapper = mount(
+    render(
       <CheckBoxList
         value={["theOneRing", "Narya"]}
         options={checkboxInputs}
@@ -22,13 +16,8 @@ describe("<CheckBoxList />", () => {
       />
     );
 
-    act(() => {
-      wrapper
-        .find(Checkbox)
-        .at(0)
-        .props()
-        .onChange({ target: { value: "theOneRing" } });
-    });
+    // theOneRing is already checked, so clicking it unchecks it
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
 
     expect(mockOnChange).toHaveBeenCalledWith(["Narya"]);
   });

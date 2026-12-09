@@ -9,10 +9,10 @@ import {
     Paper,
     Tooltip,
     Typography,
-} from "@material-ui/core";
-import {Container, Draggable} from "react-smooth-dnd";
-import {Delete, DragHandle, FileCopy, Save} from "@material-ui/icons";
+} from "@mui/material";
+import {Delete, DragHandle, FileCopy, Save} from "@mui/icons-material";
 import arrayMove from "array-move";
+import SortableList from "./SortableList";
 import {deepCopy, deepEquals} from "../../utils/misc";
 import {En, Fr, I18n} from "../I18n";
 import SelectInput from "./SelectInput";
@@ -92,7 +92,7 @@ const LeftList = ({
   }
 
   return (
-      <Paper style={{padding: "10px", marginRight:"10px"}}>
+    <Paper style={{padding: "10px", marginRight:"10px"}}>
       <Grid container direction="column" justifyContent="flex-start">
         <Grid item xs style={{ margin: "10px" }}>
           <Typography>
@@ -111,125 +111,123 @@ const LeftList = ({
         </Grid>
           <Grid item xs>
           <List>
-            <Container
+            <SortableList
               dragHandleSelector=".drag-handle"
-              lockAxis="y"
+              disabled={disabled}
               onDrop={onDrop}
             >
               {items.map((itemEntry, i) => {
                 return (
-                  <Draggable key={i}>
-                    <ListItem
-                      key={i}
-                      button
-                      onClick={() => setActiveItem(i)}
-                    >
-                      <ListItemText
-                        primary={
-                          <Typography
-                            style={{
-                              fontWeight: activeItem === i ? "bold" : "",
-                              width: "80%",
-                            }}
-                          >
-                              {itemTitle(itemEntry) || (<I18n en="New item" fr="Nouveau article" />)}
-                          </Typography>
+                  <ListItem
+                    key={i}
+                    button
+                    onClick={() => setActiveItem(i)}
+                  >
+                    <ListItemText
+                      primary={
+                        <Typography
+                          style={{
+                            fontWeight: activeItem === i ? "bold" : "",
+                            width: "80%",
+                          }}
+                        >
+                            {itemTitle(itemEntry) || (<I18n en="New item" fr="Nouveau article" />)}
+                        </Typography>
+                      }
+                    />
+                    <ListItemSecondaryAction>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Duplicate entry"
+                            fr="Duplicate entrée"
+                          />
                         }
-                      />
-                      <ListItemSecondaryAction>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Duplicate entry"
-                              fr="Duplicate entrée"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => duplicateItem(i)}
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                            >
-                              <FileCopy />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Remove from this record"
-                              fr="Supprimer de cet enregistrement"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => removeItem(i)}
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                            >
-                              <Delete />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n
-                              en="Add to saved items"
-                              fr="Ajouter aux articles enregistrés"
-                            />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              onClick={() => {
-                                const toSave = deepCopy(items[i]);
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => duplicateItem(i)}
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <FileCopy />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Remove from this record"
+                            fr="Supprimer de cet enregistrement"
+                          />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => removeItem(i)}
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <Delete />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n
+                            en="Add to saved items"
+                            fr="Ajouter aux articles enregistrés"
+                          />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            onClick={() => {
+                              const toSave = deepCopy(items[i]);
 
-                                // at this point the contact object could have
-                                // a role field, which shouldn't be saved
-                                fieldsNotSavedInFirebase.forEach((fieldName) => {
-                                    delete toSave[fieldName];
-                                })
+                              // at this point the contact object could have
+                              // a role field, which shouldn't be saved
+                              fieldsNotSavedInFirebase.forEach((fieldName) => {
+                                  delete toSave[fieldName];
+                              })
 
-                                toSave.contactID = saveItem(toSave);
+                              toSave.contactID = saveItem(toSave);
 
-                                setItems(items);
-                              }}
-                              disabled={
-                                  ((itemValidator && itemValidator(itemEntry)) || itemEntry.id?.length === 0)
-                              }
-                              edge="end"
-                              aria-label="clone"
-                            >
-                              <Save />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            <I18n en="Drag to reorder" fr="Faites glisser pour réorganiser" />
-                          }
-                        >
-                          <span>
-                            <IconButton
-                              className="drag-handle"
-                              edge="end"
-                              aria-label="clone"
-                              disabled={disabled}
-                            >
-                              <DragHandle />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </ListItemSecondaryAction>
-                    </ListItem>
-                  </Draggable>
+                              setItems(items);
+                            }}
+                            disabled={
+                                ((itemValidator && itemValidator(itemEntry)) || itemEntry.id?.length === 0)
+                            }
+                            edge="end"
+                            aria-label="clone"
+                            size="large">
+                            <Save />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip
+                        title={
+                          <I18n en="Drag to reorder" fr="Faites glisser pour réorganiser" />
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            className="drag-handle"
+                            edge="end"
+                            aria-label="clone"
+                            disabled={disabled}
+                            size="large">
+                            <DragHandle />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </ListItemSecondaryAction>
+                  </ListItem>
                 );
               })}
-            </Container>
+            </SortableList>
           </List>
         </Grid>
         <Grid item xs style={{ margin: "10px" }}>
@@ -261,8 +259,8 @@ const LeftList = ({
           />
         </Grid>
       </Grid>
-      </Paper>
-  )
+    </Paper>
+  );
 
 }
 

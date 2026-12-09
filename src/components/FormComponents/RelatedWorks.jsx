@@ -4,8 +4,7 @@ import {
   Delete,
   FileCopy,
   DragHandle,
-} from "@material-ui/icons";
-import { Container, Draggable } from "react-smooth-dnd";
+} from "@mui/icons-material";
 import {
   Button,
   Grid,
@@ -18,10 +17,11 @@ import {
   IconButton,
   Typography,
   Tooltip,
-} from "@material-ui/core";
+} from "@mui/material";
 import validator from "validator";
 import arrayMove from "array-move";
 import { useParams } from "react-router-dom";
+import SortableList from "./SortableList";
 import { En, Fr, I18n } from "../I18n";
 import { associationTypeCode, identifierType } from "../../isoCodeLists";
 
@@ -136,96 +136,94 @@ const RelatedWorks = ({
             {resources && resources.length > 0 && (
             <Grid item xs>
               <List>
-                <Container
+                <SortableList
                   dragHandleSelector=".drag-handle"
-                  lockAxis="y"
+                  disabled={disabled}
                   onDrop={onDrop}
                 >
                   {resources.map((resourceItem, idx) => {
                     return (
-                      <Draggable key={idx}>
-                        <ListItem
-                          key={idx}
-                          button
-                          onClick={() => setActiveResource(idx)}
-                        >
-                          <ListItemText
-                            primary={
-                              <Typography
-                                style={{
-                                  fontWeight: activeResource === idx ? "bold" : "",
-                                  marginRight: "72px",
-                                }}
-                              >
-                                {idx + 1}. {
-                                  (resourceItem.title[language] ?? '').length <= 50 ?
-                                    (resourceItem.title[language] ?? '') : `${resourceItem.title[language].substring(0, 50)}...`
+                      <ListItem
+                        key={idx}
+                        button
+                        onClick={() => setActiveResource(idx)}
+                      >
+                        <ListItemText
+                          primary={
+                            <Typography
+                              style={{
+                                fontWeight: activeResource === idx ? "bold" : "",
+                                marginRight: "72px",
+                              }}
+                            >
+                              {idx + 1}. {
+                                (resourceItem.title[language] ?? '').length <= 50 ?
+                                  (resourceItem.title[language] ?? '') : `${resourceItem.title[language].substring(0, 50)}...`
 
-                                }
-                              </Typography>
+                              }
+                            </Typography>
+                          }
+                        />
+                        <ListItemSecondaryAction>
+                          <Tooltip
+                            title={
+                              <I18n
+                                en="Duplicate contact"
+                                fr="Duplicate contact"
+                              />
                             }
-                          />
-                          <ListItemSecondaryAction>
-                            <Tooltip
-                              title={
-                                <I18n
-                                  en="Duplicate contact"
-                                  fr="Duplicate contact"
-                                />
-                              }
-                            >
-                              <span>
-                                <IconButton
-                                  onClick={() => duplicateResource(idx)}
-                                  edge="end"
-                                  aria-label="clone"
-                                  disabled={disabled}
-                                >
-                                  <FileCopy />
-                                </IconButton>
-                              </span>
-                            </Tooltip>
-                            <Tooltip
-                              title={
-                                <I18n
-                                  en="Remove from this record"
-                                  fr="Supprimer de cet enregistrement"
-                                />
-                              }
-                            >
-                              <span>
-                                <IconButton
-                                  onClick={() => removeResource(idx)}
-                                  edge="end"
-                                  aria-label="clone"
-                                  disabled={disabled}
-                                >
-                                  <Delete />
-                                </IconButton>
-                              </span>
-                            </Tooltip>
-                            <Tooltip
-                              title={
-                                <I18n en="Drag to reorder" fr="Faites glisser pour réorganiser" />
-                              }
-                            >
-                              <span>
-                                <IconButton
-                                  className="drag-handle"
-                                  edge="end"
-                                  aria-label="clone"
-                                  disabled={disabled}
-                                >
-                                  <DragHandle />
-                                </IconButton>
-                              </span>
-                            </Tooltip>
-                          </ListItemSecondaryAction>
-                        </ListItem>
-                      </Draggable>
+                          >
+                            <span>
+                              <IconButton
+                                onClick={() => duplicateResource(idx)}
+                                edge="end"
+                                aria-label="clone"
+                                disabled={disabled}
+                                size="large">
+                                <FileCopy />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                          <Tooltip
+                            title={
+                              <I18n
+                                en="Remove from this record"
+                                fr="Supprimer de cet enregistrement"
+                              />
+                            }
+                          >
+                            <span>
+                              <IconButton
+                                onClick={() => removeResource(idx)}
+                                edge="end"
+                                aria-label="clone"
+                                disabled={disabled}
+                                size="large">
+                                <Delete />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                          <Tooltip
+                            title={
+                              <I18n en="Drag to reorder" fr="Faites glisser pour réorganiser" />
+                            }
+                          >
+                            <span>
+                              <IconButton
+                                className="drag-handle"
+                                edge="end"
+                                aria-label="clone"
+                                disabled={disabled}
+                                size="large">
+                                <DragHandle />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                        </ListItemSecondaryAction>
+                      </ListItem>
                     );
                   })}
-                </Container>
+                </SortableList>
               </List>
             </Grid>
             )}
@@ -343,7 +341,7 @@ const RelatedWorks = ({
                       </En>
                       <Fr>
                         <p>
-                          Spécifiez la relation à partir de (A) la ressource principale ; à (B) la ressource associée. Par exemple:
+                          Spécifiez la relation à partir de (A) la ressource principale&nbsp;; à (B) la ressource associée. Par exemple:
                         </p>
                         <ul>
                           <li>Utilisez "Est une nouvelle version de" pour indiquer que la ressource principale décrite dans cet enregistrement de métadonnées (A) est une nouvelle version de (B) la ressource associée.</li>

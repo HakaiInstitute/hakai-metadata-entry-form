@@ -12,14 +12,14 @@ import {
   ListItemAvatar,
   CircularProgress,
   Tooltip,
-} from "@material-ui/core";
+} from "@mui/material";
 import {
   Add,
   Edit,
   Delete,
   PermContactCalendar,
   FileCopy,
-} from "@material-ui/icons";
+} from "@mui/icons-material";
 import {getDatabase, onValue, ref} from "firebase/database";
 import firebase from "../../firebase";
 import { auth } from "../../auth";
@@ -181,25 +181,21 @@ class Instruments extends FormClassTemplate {
                         <ListItemSecondaryAction>
                           <Tooltip title={<I18n en="Edit" fr="Éditer" />}>
                             <span>
-                              <IconButton onClick={() => this.editInstrument(key)}>
+                              <IconButton onClick={() => this.editInstrument(key)} size="large">
                                 <Edit />
                               </IconButton>
                             </span>
                           </Tooltip>
                           <Tooltip title={<I18n en="Clone" fr="Clone" />}>
                             <span>
-                              <IconButton
-                                onClick={() => this.handleCloneInstrument(key)}
-                              >
+                              <IconButton onClick={() => this.handleCloneInstrument(key)} size="large">
                                 <FileCopy />
                               </IconButton>
                             </span>
                           </Tooltip>
                           <Tooltip title={<I18n en="Delete" fr="Supprimer" />}>
                             <span>
-                              <IconButton
-                                onClick={() => this.toggleModal(true, key)}
-                              >
+                              <IconButton onClick={() => this.toggleModal(true, key)} size="large">
                                 <Delete />
                               </IconButton>
                             </span>

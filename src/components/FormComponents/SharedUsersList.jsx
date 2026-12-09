@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Add, Delete } from "@material-ui/icons";
+import { Add, Delete } from "@mui/icons-material";
 import {
   Typography,
   Paper,
@@ -12,8 +12,8 @@ import {
   IconButton,
   ListItemSecondaryAction,
   Box,
-} from "@material-ui/core";
-import Autocomplete from "@material-ui/lab/Autocomplete";
+} from "@mui/material";
+import Autocomplete from "@mui/material/Autocomplete";
 
 import { paperClass, SupplementalText } from "./QuestionStyles";
 import { En, Fr, I18n } from "../I18n";
@@ -156,7 +156,7 @@ const SharedUsersList = ({ record, updateRecord, region }) => {
                 id="share-with-emails"
                 options={shareWithOptions}
                 getOptionLabel={(option) => option.label}
-                getOptionSelected={(option, value) =>
+                isOptionEqualToValue={(option, value) =>
                   option.userID === value.userID
                 }
                 value={currentUser}
@@ -204,7 +204,7 @@ const SharedUsersList = ({ record, updateRecord, region }) => {
                       <En>Users this record is shared with:</En>
                       <Fr>
                         Utilisateurs avec lesquels cet enregistrement est
-                        partagé :
+                        partagé&nbsp;:
                       </Fr>
                     </I18n>
                   )}
@@ -221,7 +221,7 @@ const SharedUsersList = ({ record, updateRecord, region }) => {
                             aria-label="delete"
                             style={{ marginRight: "60px" }}
                             onClick={() => removeUserFromSharedWith(userID)}
-                          >
+                            size="large">
                             <Delete />
                           </IconButton>
                         </ListItemSecondaryAction>

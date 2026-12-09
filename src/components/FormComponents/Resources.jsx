@@ -4,8 +4,7 @@ import {
   Delete,
   FileCopy,
   DragHandle,
-} from "@material-ui/icons";
-import { Container, Draggable } from "react-smooth-dnd";
+} from "@mui/icons-material";
 import {
   Button, 
   Grid, 
@@ -18,11 +17,12 @@ import {
   IconButton,
   Typography,
   Tooltip,
- } from "@material-ui/core";
+ } from "@mui/material";
 import validator from "validator";
 import debounce from "just-debounce-it";
 import arrayMove from "array-move";
 import { useParams } from "react-router-dom";
+import SortableList from "./SortableList";
 import { En, Fr, I18n } from "../I18n";
 import BilingualTextInput from "./BilingualTextInput";
 import RequiredMark from "./RequiredMark";
@@ -136,14 +136,13 @@ const Resources = ({
             {resources && resources.length > 0 && (
             <Grid item xs>
               <List>
-                <Container
+                <SortableList
                   dragHandleSelector=".drag-handle"
-                  lockAxis="y"
+                  disabled={disabled}
                   onDrop={onDrop}
                 >
                 {resources.map((resourceItem, idx) => {
                   return (
-                    <Draggable key={idx}>
                     <ListItem
                       key={idx}
                       button
@@ -180,7 +179,7 @@ const Resources = ({
                               edge="end"
                               aria-label="clone"
                               disabled={disabled}
-                            >
+                              size="large">
                               <FileCopy />
                             </IconButton>
                           </span>
@@ -199,7 +198,7 @@ const Resources = ({
                               edge="end"
                               aria-label="clone"
                               disabled={disabled}
-                            >
+                              size="large">
                               <Delete />
                             </IconButton>
                           </span>
@@ -215,17 +214,16 @@ const Resources = ({
                               edge="end"
                               aria-label="clone"
                               disabled={disabled}
-                            >
+                              size="large">
                               <DragHandle />
                             </IconButton>
                           </span>
                         </Tooltip>
                       </ListItemSecondaryAction>
                     </ListItem>
-                    </Draggable>
                   );
                 })}
-                </Container>
+                </SortableList>
               </List>
             </Grid>
             )}
